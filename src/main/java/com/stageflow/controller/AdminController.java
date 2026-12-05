@@ -1,0 +1,49 @@
+package com.stageflow.controller;
+
+import com.stageflow.dto.AdminEntrepriseResponse;
+import com.stageflow.dto.AdminEtudiantResponse;
+import com.stageflow.dto.AdminUtilisateurResponse;
+import com.stageflow.service.AdminService;
+import java.util.List;
+import lombok.RequiredArgsConstructor;
+import org.springframework.http.HttpStatus;
+import org.springframework.web.bind.annotation.DeleteMapping;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PutMapping;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.ResponseStatus;
+import org.springframework.web.bind.annotation.RestController;
+
+@RestController
+@RequestMapping("/api/admin")
+@RequiredArgsConstructor
+public class AdminController {
+    private final AdminService adminService;
+
+    @GetMapping("/etudiants")
+    public List<AdminEtudiantResponse> etudiants() {
+        return adminService.listerEtudiants();
+    }
+
+    @GetMapping("/entreprises")
+    public List<AdminEntrepriseResponse> entreprises() {
+        return adminService.listerEntreprises();
+    }
+
+    @PutMapping("/utilisateurs/{id}/bloquer")
+    public AdminUtilisateurResponse bloquer(@PathVariable Long id) {
+        return adminService.bloquer(id);
+    }
+
+    @PutMapping("/utilisateurs/{id}/debloquer")
+    public AdminUtilisateurResponse debloquer(@PathVariable Long id) {
+        return adminService.debloquer(id);
+    }
+
+    @DeleteMapping("/utilisateurs/{id}")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void supprimer(@PathVariable Long id) {
+        adminService.supprimer(id);
+    }
+}

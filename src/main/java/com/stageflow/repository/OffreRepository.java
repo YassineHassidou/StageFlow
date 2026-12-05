@@ -2,10 +2,22 @@ package com.stageflow.repository;
 
 import com.stageflow.entity.Offre;
 import java.util.List;
+import java.util.Optional;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
 
 public interface OffreRepository extends JpaRepository<Offre, Long> {
-    List<Offre> findByEntrepriseId(Long entrepriseId);
-    List<Offre> findBySecteurIgnoreCase(String secteur);
-    List<Offre> findByTitreContainingIgnoreCaseOrDescriptionContainingIgnoreCase(String titre, String description);
+    @Query("select o from Offre o join fetch o.entreprise e where o.id = :id")
+    Optional<Offre> findByIdWithEntreprise(@Param("id") Long id);
+
+    @Query("select o from Offre o join fetch o.entreprise e "
+            + "where (:keyword is null or lower(o.titre) like lower(concat('%', :keyword, '%')) "
+            + "or lower(o.description) like lower(concat('%', :keyword, '%'))) "
+            + "and (:secteur is null or lower(o.secteur) = lower(:secteur)) "
+            + "order by o.datePublication desc")
+    List<Offre> rechercher(@Param("keyword") String keyword, @Param("secteur") String secteur);
+
+    @Query("select o from Offre o join fetch o.entreprise e where e.id = :entrepriseId order by o.datePublication desc")
+    List<Offre> trouverParEntreprise(@Param("entrepriseId") Long entrepriseId);
 }

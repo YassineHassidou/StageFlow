@@ -1,18 +1,58 @@
-﻿{
+{
   "info": {
     "name": "StageFlow API",
-    "description": "Requêtes disponibles dans le backend StageFlow (authentification uniquement).",
+    "description": "Requ?tes disponibles du backend StageFlow : authentification, candidatures et administration.",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "variable": [
-    { "key": "baseUrl", "value": "http://localhost:8080" },
-    { "key": "token", "value": "" },
-    { "key": "studentEmail", "value": "etudiant.test@stageflow.com" },
-    { "key": "studentPassword", "value": "Etudiant123!" },
-    { "key": "companyEmail", "value": "entreprise.test@stageflow.com" },
-    { "key": "companyPassword", "value": "Entreprise123!" },
-    { "key": "adminEmail", "value": "admin@stageflow.com" },
-    { "key": "adminPassword", "value": "Admin123!" }
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:8080"
+    },
+    {
+      "key": "token",
+      "value": ""
+    },
+    {
+      "key": "studentEmail",
+      "value": "etudiant.test@stageflow.com"
+    },
+    {
+      "key": "studentPassword",
+      "value": "Etudiant123!"
+    },
+    {
+      "key": "companyEmail",
+      "value": "entreprise.test@stageflow.com"
+    },
+    {
+      "key": "companyPassword",
+      "value": "Entreprise123!"
+    },
+    {
+      "key": "adminEmail",
+      "value": "admin@stageflow.com"
+    },
+    {
+      "key": "adminPassword",
+      "value": "Admin123!"
+    },
+    {
+      "key": "offreId",
+      "value": "1"
+    },
+    {
+      "key": "offreId",
+      "value": ""
+    },
+    {
+      "key": "candidatureId",
+      "value": ""
+    },
+    {
+      "key": "userId",
+      "value": ""
+    }
   ],
   "item": [
     {
@@ -22,48 +62,427 @@
           "name": "Inscription étudiant",
           "request": {
             "method": "POST",
-            "header": [{ "key": "Content-Type", "value": "application/json" }],
-            "body": { "mode": "raw", "raw": "{\n  \"email\": \"{{studentEmail}}\",\n  \"motDePasse\": \"{{studentPassword}}\",\n  \"nom\": \"Test\",\n  \"prenom\": \"Etudiant\",\n  \"telephone\": \"0600000000\",\n  \"filiere\": \"Informatique\",\n  \"cv\": \"https://example.com/cv.pdf\",\n  \"niveau\": \"Master 1\"\n}" },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{studentEmail}}\",\n  \"motDePasse\": \"{{studentPassword}}\",\n  \"nom\": \"Test\",\n  \"prenom\": \"Etudiant\",\n  \"telephone\": \"0600000000\",\n  \"filiere\": \"Informatique\",\n  \"cv\": \"https://example.com/cv.pdf\",\n  \"niveau\": \"Master 1\"\n}"
+            },
             "url": "{{baseUrl}}/api/auth/register/etudiant"
           },
-          "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["if (pm.response.code === 200 || pm.response.code === 201) {", "  const data = pm.response.json();", "  if (data.token) pm.collectionVariables.set('token', data.token);", "}"] } }]
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.response.code === 200 || pm.response.code === 201) {",
+                  "  const data = pm.response.json();",
+                  "  if (data.token) pm.collectionVariables.set('token', data.token);",
+                  "}"
+                ]
+              }
+            }
+          ]
         },
         {
           "name": "Inscription entreprise",
           "request": {
             "method": "POST",
-            "header": [{ "key": "Content-Type", "value": "application/json" }],
-            "body": { "mode": "raw", "raw": "{\n  \"email\": \"{{companyEmail}}\",\n  \"motDePasse\": \"{{companyPassword}}\",\n  \"nomEntreprise\": \"Entreprise Test\",\n  \"secteur\": \"Informatique\",\n  \"nomDirigeant\": \"Dirigeant Test\",\n  \"adresse\": \"Paris\",\n  \"siteWeb\": \"https://example.com\"\n}" },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{companyEmail}}\",\n  \"motDePasse\": \"{{companyPassword}}\",\n  \"nomEntreprise\": \"Entreprise Test\",\n  \"secteur\": \"Informatique\",\n  \"nomDirigeant\": \"Dirigeant Test\",\n  \"adresse\": \"Paris\",\n  \"siteWeb\": \"https://example.com\"\n}"
+            },
             "url": "{{baseUrl}}/api/auth/register/entreprise"
           },
-          "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["if (pm.response.code === 200 || pm.response.code === 201) {", "  const data = pm.response.json();", "  if (data.token) pm.collectionVariables.set('token', data.token);", "}"] } }]
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.response.code === 200 || pm.response.code === 201) {",
+                  "  const data = pm.response.json();",
+                  "  if (data.token) pm.collectionVariables.set('token', data.token);",
+                  "}"
+                ]
+              }
+            }
+          ]
         },
         {
           "name": "Connexion étudiant",
           "request": {
             "method": "POST",
-            "header": [{ "key": "Content-Type", "value": "application/json" }],
-            "body": { "mode": "raw", "raw": "{\n  \"email\": \"{{studentEmail}}\",\n  \"motDePasse\": \"{{studentPassword}}\"\n}" },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{studentEmail}}\",\n  \"motDePasse\": \"{{studentPassword}}\"\n}"
+            },
             "url": "{{baseUrl}}/api/auth/login"
           },
-          "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["if (pm.response.code === 200) {", "  const data = pm.response.json();", "  if (data.token) pm.collectionVariables.set('token', data.token);", "}"] } }]
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.response.code === 200) {",
+                  "  const data = pm.response.json();",
+                  "  if (data.token) pm.collectionVariables.set('token', data.token);",
+                  "}"
+                ]
+              }
+            }
+          ]
         },
         {
           "name": "Connexion entreprise",
           "request": {
             "method": "POST",
-            "header": [{ "key": "Content-Type", "value": "application/json" }],
-            "body": { "mode": "raw", "raw": "{\n  \"email\": \"{{companyEmail}}\",\n  \"motDePasse\": \"{{companyPassword}}\"\n}" },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{companyEmail}}\",\n  \"motDePasse\": \"{{companyPassword}}\"\n}"
+            },
             "url": "{{baseUrl}}/api/auth/login"
-          }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.response.code === 200) {",
+                  "  const data = pm.response.json();",
+                  "  if (data.token) pm.collectionVariables.set('token', data.token);",
+                  "}"
+                ]
+              }
+            }
+          ]
         },
         {
           "name": "Connexion administrateur (compte seedé)",
           "request": {
             "method": "POST",
-            "header": [{ "key": "Content-Type", "value": "application/json" }],
-            "body": { "mode": "raw", "raw": "{\n  \"email\": \"{{adminEmail}}\",\n  \"motDePasse\": \"{{adminPassword}}\"\n}" },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{adminEmail}}\",\n  \"motDePasse\": \"{{adminPassword}}\"\n}"
+            },
             "url": "{{baseUrl}}/api/auth/login"
+          }
+        },
+        {
+          "name": "D?poser une candidature (?tudiant)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"cv\": \"https://example.com/cv.pdf\",\n  \"diplome\": \"Licence Informatique\"\n}"
+            },
+            "url": "{{baseUrl}}/api/offres/{{offreId}}/candidatures"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.response.code === 201) {",
+                  "  const data = pm.response.json();",
+                  "  if (data.id) pm.collectionVariables.set('candidatureId', data.id);",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Mes candidatures (?tudiant)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/etudiant/candidatures"
+          }
+        },
+        {
+          "name": "Candidatures re?ues (entreprise)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/entreprise/candidatures",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "entreprise",
+                "candidatures"
+              ],
+              "query": [
+                {
+                  "key": "offreId",
+                  "value": "{{offreId}}",
+                  "disabled": true
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Accepter une candidature (entreprise propri?taire)",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/candidatures/{{candidatureId}}/accepter"
+          }
+        },
+        {
+          "name": "Refuser une candidature (entreprise propri?taire)",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/candidatures/{{candidatureId}}/refuser"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Offres",
+      "item": [
+        {
+          "name": "Lister les offres",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/offres"
+          }
+        },
+        {
+          "name": "Rechercher les offres",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/offres?keyword=Java&secteur=Informatique"
+          }
+        },
+        {
+          "name": "Détail d’une offre",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/offres/{{offreId}}"
+          }
+        },
+        {
+          "name": "Créer une offre",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/offres",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"titre\": \"Stage développeur Java\",\n  \"description\": \"Participation au développement d’une application web.\",\n  \"duree\": 6,\n  \"secteur\": \"Informatique\",\n  \"dateLimite\": \"2099-12-31\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Modifier une offre",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/offres/{{offreId}}",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"titre\": \"Stage développeur Java confirmé\",\n  \"description\": \"Contribution aux services de l’application web.\",\n  \"duree\": 6,\n  \"secteur\": \"Informatique\",\n  \"dateLimite\": \"2099-12-31\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Supprimer une offre",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/offres/{{offreId}}"
+          }
+        },
+        {
+          "name": "Mes offres et nombre de candidatures",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/entreprise/offres"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Admin",
+      "item": [
+        {
+          "name": "Lister les ?tudiants (admin)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/admin/etudiants"
+          }
+        },
+        {
+          "name": "Lister les entreprises (admin)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/admin/entreprises"
+          }
+        },
+        {
+          "name": "Bloquer un utilisateur (admin)",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/admin/utilisateurs/{{userId}}/bloquer"
+          }
+        },
+        {
+          "name": "D?bloquer un utilisateur (admin)",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/admin/utilisateurs/{{userId}}/debloquer"
+          }
+        },
+        {
+          "name": "Supprimer un utilisateur (admin)",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/admin/utilisateurs/{{userId}}"
           }
         }
       ]

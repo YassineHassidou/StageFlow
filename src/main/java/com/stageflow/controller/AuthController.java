@@ -76,7 +76,7 @@ public class AuthController {
         Utilisateur utilisateur = utilisateurRepository.findByEmail(request.email())
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Identifiants invalides"));
         if (!utilisateur.isActif()) {
-            throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Compte désactivé");
+            throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Compte bloqué");
         }
         try {
             Authentication authentication = authenticationManager.authenticate(

@@ -1,11 +1,15 @@
 package com.stageflow.config;
 
+import tools.jackson.databind.ObjectMapper;
+import com.stageflow.exception.ApiError;
 import com.stageflow.security.JwtAuthenticationFilter;
 import java.util.List;
+import java.util.Map;
 import lombok.RequiredArgsConstructor;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
-import org.springframework.http.MediaType;
+import org.springframework.http.HttpMethod;
+import org.springframework.http.HttpStatus;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.config.annotation.authentication.configuration.AuthenticationConfiguration;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
@@ -24,26 +28,42 @@ public class SecurityConfig {
     private final JwtAuthenticationFilter jwtAuthenticationFilter;
 
     @Bean
-    SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
+    SecurityFilterChain securityFilterChain(HttpSecurity http, ObjectMapper objectMapper) throws Exception {
         http.csrf(csrf -> csrf.disable())
                 .cors(cors -> { })
+                .headers(headers -> headers.frameOptions(frame -> frame.sameOrigin()))
                 .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .exceptionHandling(errors -> errors
                         .authenticationEntryPoint((request, response, exception) -> {
-                            response.setStatus(401);
-                            response.setContentType(MediaType.APPLICATION_JSON_VALUE);
-                            response.getWriter().write("{\"error\":\"Non authentifie\"}");
+                            response.setStatus(HttpStatus.UNAUTHORIZED.value());
+                            response.setContentType("application/json;charset=UTF-8");
+                            objectMapper.writeValue(response.getWriter(), new ApiError(401, "Non authentifié",
+                                    "Une authentification est requise.", Map.of()));
                         })
                         .accessDeniedHandler((request, response, exception) -> {
-                            response.setStatus(403);
-                            response.setContentType(MediaType.APPLICATION_JSON_VALUE);
-                            response.getWriter().write("{\"error\":\"Acces interdit\"}");
+                            response.setStatus(HttpStatus.FORBIDDEN.value());
+                            response.setContentType("application/json;charset=UTF-8");
+                            objectMapper.writeValue(response.getWriter(), new ApiError(403, "Accès interdit",
+                                    "Vous n\u2019avez pas les droits n\u00e9cessaires.", Map.of()));
                         }))
                 .authorizeHttpRequests(auth -> auth
                         .requestMatchers(
                                 "/api/auth/register/etudiant",
                                 "/api/auth/register/entreprise",
                                 "/api/auth/login").permitAll()
+                        .requestMatchers(HttpMethod.POST, "/api/offres").hasRole("ENTREPRISE")
+                        .requestMatchers(HttpMethod.PUT, "/api/offres/**").hasRole("ENTREPRISE")
+                        .requestMatchers(HttpMethod.DELETE, "/api/offres/**").hasRole("ENTREPRISE")
+                        .requestMatchers(HttpMethod.GET, "/api/entreprise/offres").hasRole("ENTREPRISE")
+                        .requestMatchers(HttpMethod.POST, "/api/offres/*/candidatures").hasRole("ETUDIANT")
+                        .requestMatchers(HttpMethod.GET, "/api/etudiant/candidatures").hasRole("ETUDIANT")
+                        .requestMatchers(HttpMethod.GET, "/api/entreprise/candidatures").hasRole("ENTREPRISE")
+                        .requestMatchers(HttpMethod.PUT, "/api/candidatures/*/accepter",
+                                "/api/candidatures/*/refuser").hasRole("ENTREPRISE")
+                        .requestMatchers("/h2-console/**").permitAll()
+                        .requestMatchers("/api/admin/**").hasRole("ADMIN")
+                        .requestMatchers(HttpMethod.GET, "/api/offres", "/api/offres/**")
+                                .hasAnyRole("ETUDIANT", "ENTREPRISE", "ADMIN")
                         .anyRequest().authenticated())
                 .addFilterBefore(jwtAuthenticationFilter, UsernamePasswordAuthenticationFilter.class);
         return http.build();
@@ -62,7 +82,7 @@ public class SecurityConfig {
     @Bean
     CorsConfigurationSource corsConfigurationSource() {
         CorsConfiguration configuration = new CorsConfiguration();
-        configuration.setAllowedOrigins(List.of("http://localhost:3000", "http://localhost:5173"));
+        configuration.setAllowedOrigins(List.of("http://localhost:5173"));
         configuration.setAllowedMethods(List.of("GET", "POST", "PUT", "DELETE", "OPTIONS"));
         configuration.setAllowedHeaders(List.of("Authorization", "Content-Type"));
         configuration.setAllowCredentials(true);

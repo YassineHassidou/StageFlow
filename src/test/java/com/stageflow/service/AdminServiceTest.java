@@ -1,0 +1,96 @@
+package com.stageflow.service;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.mockito.Mockito.inOrder;
+import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.when;
+
+import com.stageflow.entity.Administrateur;
+import com.stageflow.entity.Entreprise;
+import com.stageflow.entity.Etudiant;
+import com.stageflow.entity.Offre;
+import com.stageflow.entity.Role;
+import com.stageflow.repository.CandidatureRepository;
+import com.stageflow.repository.EntrepriseRepository;
+import com.stageflow.repository.EtudiantRepository;
+import com.stageflow.repository.OffreRepository;
+import com.stageflow.repository.UtilisateurRepository;
+import java.util.List;
+import java.util.Optional;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
+import org.mockito.InOrder;
+import org.mockito.InjectMocks;
+import org.mockito.Mock;
+import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.http.HttpStatus;
+import org.springframework.web.server.ResponseStatusException;
+
+@ExtendWith(MockitoExtension.class)
+class AdminServiceTest {
+    @Mock
+    private EtudiantRepository etudiantRepository;
+    @Mock
+    private EntrepriseRepository entrepriseRepository;
+    @Mock
+    private UtilisateurRepository utilisateurRepository;
+    @Mock
+    private OffreRepository offreRepository;
+    @Mock
+    private CandidatureRepository candidatureRepository;
+    @InjectMocks
+    private AdminService adminService;
+
+    @Test
+    void adminAccountCannotBeBlocked() {
+        Administrateur admin = new Administrateur();
+        admin.setId(5L);
+        admin.setRole(Role.ADMIN);
+        admin.setActif(true);
+        when(utilisateurRepository.findById(5L)).thenReturn(Optional.of(admin));
+
+        ResponseStatusException exception = assertThrows(ResponseStatusException.class,
+                () -> adminService.bloquer(5L));
+
+        assertEquals(HttpStatus.BAD_REQUEST, exception.getStatusCode());
+        assertEquals("Un administrateur ne peut pas être bloqué.", exception.getReason());
+        verify(utilisateurRepository, never()).save(admin);
+    }
+
+    @Test
+    void deletingCompanyRemovesApplicationsThenOffersThenCompany() {
+        Entreprise entreprise = new Entreprise();
+        entreprise.setId(8L);
+        entreprise.setRole(Role.ENTREPRISE);
+        Offre first = new Offre();
+        first.setId(21L);
+        Offre second = new Offre();
+        second.setId(22L);
+        List<Offre> offres = List.of(first, second);
+        when(utilisateurRepository.findById(8L)).thenReturn(Optional.of(entreprise));
+        when(offreRepository.trouverParEntreprise(8L)).thenReturn(offres);
+
+        adminService.supprimer(8L);
+
+        InOrder order = inOrder(candidatureRepository, offreRepository, utilisateurRepository);
+        order.verify(candidatureRepository).deleteByOffreIdIn(List.of(21L, 22L));
+        order.verify(offreRepository).deleteAllInBatch(offres);
+        order.verify(utilisateurRepository).delete(entreprise);
+    }
+
+    @Test
+    void deletingStudentRemovesApplicationsBeforeStudent() {
+        Etudiant etudiant = new Etudiant();
+        etudiant.setId(9L);
+        etudiant.setRole(Role.ETUDIANT);
+        when(utilisateurRepository.findById(9L)).thenReturn(Optional.of(etudiant));
+
+        adminService.supprimer(9L);
+
+        InOrder order = inOrder(candidatureRepository, utilisateurRepository);
+        order.verify(candidatureRepository).deleteByEtudiantId(9L);
+        order.verify(utilisateurRepository).delete(etudiant);
+    }
+}
