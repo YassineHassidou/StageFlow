@@ -1,0 +1,72 @@
+﻿{
+  "info": {
+    "name": "StageFlow API",
+    "description": "Requêtes disponibles dans le backend StageFlow (authentification uniquement).",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:8080" },
+    { "key": "token", "value": "" },
+    { "key": "studentEmail", "value": "etudiant.test@stageflow.com" },
+    { "key": "studentPassword", "value": "Etudiant123!" },
+    { "key": "companyEmail", "value": "entreprise.test@stageflow.com" },
+    { "key": "companyPassword", "value": "Entreprise123!" },
+    { "key": "adminEmail", "value": "admin@stageflow.com" },
+    { "key": "adminPassword", "value": "Admin123!" }
+  ],
+  "item": [
+    {
+      "name": "Auth",
+      "item": [
+        {
+          "name": "Inscription étudiant",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"email\": \"{{studentEmail}}\",\n  \"motDePasse\": \"{{studentPassword}}\",\n  \"nom\": \"Test\",\n  \"prenom\": \"Etudiant\",\n  \"telephone\": \"0600000000\",\n  \"filiere\": \"Informatique\",\n  \"cv\": \"https://example.com/cv.pdf\",\n  \"niveau\": \"Master 1\"\n}" },
+            "url": "{{baseUrl}}/api/auth/register/etudiant"
+          },
+          "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["if (pm.response.code === 200 || pm.response.code === 201) {", "  const data = pm.response.json();", "  if (data.token) pm.collectionVariables.set('token', data.token);", "}"] } }]
+        },
+        {
+          "name": "Inscription entreprise",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"email\": \"{{companyEmail}}\",\n  \"motDePasse\": \"{{companyPassword}}\",\n  \"nomEntreprise\": \"Entreprise Test\",\n  \"secteur\": \"Informatique\",\n  \"nomDirigeant\": \"Dirigeant Test\",\n  \"adresse\": \"Paris\",\n  \"siteWeb\": \"https://example.com\"\n}" },
+            "url": "{{baseUrl}}/api/auth/register/entreprise"
+          },
+          "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["if (pm.response.code === 200 || pm.response.code === 201) {", "  const data = pm.response.json();", "  if (data.token) pm.collectionVariables.set('token', data.token);", "}"] } }]
+        },
+        {
+          "name": "Connexion étudiant",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"email\": \"{{studentEmail}}\",\n  \"motDePasse\": \"{{studentPassword}}\"\n}" },
+            "url": "{{baseUrl}}/api/auth/login"
+          },
+          "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["if (pm.response.code === 200) {", "  const data = pm.response.json();", "  if (data.token) pm.collectionVariables.set('token', data.token);", "}"] } }]
+        },
+        {
+          "name": "Connexion entreprise",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"email\": \"{{companyEmail}}\",\n  \"motDePasse\": \"{{companyPassword}}\"\n}" },
+            "url": "{{baseUrl}}/api/auth/login"
+          }
+        },
+        {
+          "name": "Connexion administrateur (compte seedé)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"email\": \"{{adminEmail}}\",\n  \"motDePasse\": \"{{adminPassword}}\"\n}" },
+            "url": "{{baseUrl}}/api/auth/login"
+          }
+        }
+      ]
+    }
+  ]
+}
