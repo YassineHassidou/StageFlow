@@ -16,6 +16,5 @@ public class Etudiant extends Utilisateur {
     private String prenom;
     private String telephone;
     private String filiere;
-    private String cv;
     private String niveau;
 }

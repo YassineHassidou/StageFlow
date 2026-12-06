@@ -2,12 +2,12 @@ package com.stageflow.service;
 
 import com.stageflow.dto.CandidatureEntrepriseResponse;
 import com.stageflow.dto.CandidatureEtudiantResponse;
-import com.stageflow.dto.CandidatureRequest;
 import com.stageflow.dto.CandidatureResponse;
 import com.stageflow.entity.Candidature;
 import com.stageflow.entity.Entreprise;
 import com.stageflow.entity.Etudiant;
 import com.stageflow.entity.Offre;
+import com.stageflow.entity.Role;
 import com.stageflow.entity.StatutCandidature;
 import com.stageflow.entity.Utilisateur;
 import com.stageflow.repository.CandidatureRepository;
@@ -17,6 +17,9 @@ import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.List;
 import lombok.RequiredArgsConstructor;
+import java.nio.file.Path;
+import java.nio.file.Files;
+import org.springframework.web.multipart.MultipartFile;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.access.AccessDeniedException;
 import org.springframework.stereotype.Service;
@@ -29,11 +32,13 @@ public class CandidatureService {
     private final CandidatureRepository candidatureRepository;
     private final OffreRepository offreRepository;
     private final UtilisateurRepository utilisateurRepository;
+    private final CvStorageService cvStorageService;
 
     @Transactional
-    public CandidatureResponse postuler(Long offreId, String email, CandidatureRequest request) {
+    public CandidatureResponse postuler(Long offreId, String email, MultipartFile cv, String diplome) {
         Etudiant etudiant = etudiantConnecte(email);
         Offre offre = trouverOffre(offreId);
+        cvStorageService.validate(cv);
 
         if (candidatureRepository.existsByEtudiantIdAndOffreId(etudiant.getId(), offre.getId())) {
             throw new ResponseStatusException(HttpStatus.CONFLICT,
@@ -44,15 +49,41 @@ public class CandidatureService {
                     "La date limite de cette offre est dépassée.");
         }
 
+        StoredCv storedCv = cvStorageService.store(cv);
         Candidature candidature = new Candidature();
         candidature.setEtudiant(etudiant);
         candidature.setOffre(offre);
-        candidature.setCv(request == null || request.cv() == null || request.cv().isBlank()
-                ? etudiant.getCv() : request.cv());
-        candidature.setDiplome(request == null ? null : request.diplome());
+        candidature.setCvFichier(storedCv.fileName());
+        candidature.setCvNomOriginal(storedCv.originalFileName());
+        candidature.setDiplome(diplome);
         candidature.setStatut(StatutCandidature.EN_ATTENTE);
         candidature.setDateCandidature(LocalDateTime.now());
         return CandidatureResponse.from(candidatureRepository.save(candidature));
+    }
+
+    @Transactional(readOnly = true)
+    public CvDownload telechargerCv(Long candidatureId, String email) {
+        Utilisateur utilisateur = utilisateurConnecte(email);
+        Candidature candidature = candidatureRepository.findByIdWithDetails(candidatureId)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND,
+                        "Candidature introuvable."));
+        boolean autorise = utilisateur.getRole() == Role.ADMIN
+                || utilisateur instanceof Etudiant etudiant
+                && etudiant.getId().equals(candidature.getEtudiant().getId())
+                || utilisateur instanceof Entreprise entreprise
+                && entreprise.getId().equals(candidature.getOffre().getEntreprise().getId());
+        if (!autorise) {
+            throw new AccessDeniedException("Vous ne pouvez pas télécharger ce CV.");
+        }
+        if (candidature.getCvFichier() == null || candidature.getCvNomOriginal() == null) {
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Aucun fichier CV pour cette candidature.");
+        }
+        Path path = cvStorageService.findStoredFile(candidature.getCvFichier());
+        if (!Files.isRegularFile(path)) {
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Fichier CV introuvable.");
+        }
+        return new CvDownload(path, candidature.getCvNomOriginal(),
+                cvStorageService.contentType(candidature.getCvFichier()));
     }
 
     @Transactional(readOnly = true)

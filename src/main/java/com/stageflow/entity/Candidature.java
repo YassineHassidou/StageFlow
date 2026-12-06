@@ -36,7 +36,8 @@ public class Candidature {
     @Column(nullable = false)
     private StatutCandidature statut = StatutCandidature.EN_ATTENTE;
 
-    private String cv;
+    private String cvFichier;
+    private String cvNomOriginal;
     private String diplome;
 
     @ManyToOne(fetch = FetchType.LAZY, optional = false)

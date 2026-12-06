@@ -11,6 +11,5 @@ public record RegisterEtudiantRequest(
         @NotBlank String prenom,
         String telephone,
         String filiere,
-        String cv,
         String niveau
 ) { }

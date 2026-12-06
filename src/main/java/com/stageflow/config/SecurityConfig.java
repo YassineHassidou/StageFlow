@@ -60,6 +60,10 @@ public class SecurityConfig {
                         .requestMatchers(HttpMethod.GET, "/api/entreprise/candidatures").hasRole("ENTREPRISE")
                         .requestMatchers(HttpMethod.PUT, "/api/candidatures/*/accepter",
                                 "/api/candidatures/*/refuser").hasRole("ENTREPRISE")
+                        .requestMatchers(HttpMethod.GET, "/api/candidatures/*/cv")
+                                .hasAnyRole("ETUDIANT", "ENTREPRISE", "ADMIN")
+                        .requestMatchers(HttpMethod.GET, "/api/etudiant/profil").hasRole("ETUDIANT")
+                        .requestMatchers(HttpMethod.PUT, "/api/etudiant/profil").hasRole("ETUDIANT")
                         .requestMatchers("/h2-console/**").permitAll()
                         .requestMatchers("/api/admin/**").hasRole("ADMIN")
                         .requestMatchers(HttpMethod.GET, "/api/offres", "/api/offres/**")
@@ -85,6 +89,7 @@ public class SecurityConfig {
         configuration.setAllowedOrigins(List.of("http://localhost:5173"));
         configuration.setAllowedMethods(List.of("GET", "POST", "PUT", "DELETE", "OPTIONS"));
         configuration.setAllowedHeaders(List.of("Authorization", "Content-Type"));
+        configuration.setExposedHeaders(List.of("Content-Disposition"));
         configuration.setAllowCredentials(true);
         UrlBasedCorsConfigurationSource source = new UrlBasedCorsConfigurationSource();
         source.registerCorsConfiguration("/**", configuration);

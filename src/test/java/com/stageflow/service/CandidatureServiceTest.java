@@ -7,7 +7,6 @@ import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
-import com.stageflow.dto.CandidatureRequest;
 import com.stageflow.entity.Candidature;
 import com.stageflow.entity.Entreprise;
 import com.stageflow.entity.Etudiant;
@@ -38,6 +37,8 @@ class CandidatureServiceTest {
     private OffreRepository offreRepository;
     @Mock
     private UtilisateurRepository utilisateurRepository;
+    @Mock
+    private CvStorageService cvStorageService;
     @InjectMocks
     private CandidatureService candidatureService;
 
@@ -50,7 +51,6 @@ class CandidatureServiceTest {
         etudiant = new Etudiant();
         etudiant.setId(1L);
         etudiant.setEmail("etudiant@test.fr");
-        etudiant.setCv("cv-profil.pdf");
 
         entreprise = new Entreprise();
         entreprise.setId(2L);
@@ -70,7 +70,7 @@ class CandidatureServiceTest {
         when(candidatureRepository.existsByEtudiantIdAndOffreId(etudiant.getId(), offre.getId())).thenReturn(true);
 
         ResponseStatusException exception = assertThrows(ResponseStatusException.class,
-                () -> candidatureService.postuler(offre.getId(), etudiant.getEmail(), null));
+                () -> candidatureService.postuler(offre.getId(), etudiant.getEmail(), null, null));
 
         assertEquals(HttpStatus.CONFLICT, exception.getStatusCode());
         verify(candidatureRepository, never()).save(any());
@@ -84,7 +84,7 @@ class CandidatureServiceTest {
         when(candidatureRepository.existsByEtudiantIdAndOffreId(etudiant.getId(), offre.getId())).thenReturn(false);
 
         ResponseStatusException exception = assertThrows(ResponseStatusException.class,
-                () -> candidatureService.postuler(offre.getId(), etudiant.getEmail(), null));
+                () -> candidatureService.postuler(offre.getId(), etudiant.getEmail(), null, null));
 
         assertEquals(HttpStatus.BAD_REQUEST, exception.getStatusCode());
         verify(candidatureRepository, never()).save(any());
@@ -117,6 +117,19 @@ class CandidatureServiceTest {
                 candidature.getId(), autreEntreprise.getEmail(), StatutCandidature.ACCEPTEE));
 
         verify(candidatureRepository, never()).save(any());
+    }
+
+    @Test
+    void refusesCvDownloadByNonOwner() {
+        Entreprise autreEntreprise = new Entreprise();
+        autreEntreprise.setId(99L);
+        autreEntreprise.setEmail("autre@test.fr");
+        Candidature candidature = candidature(StatutCandidature.EN_ATTENTE);
+        when(utilisateurRepository.findByEmail(autreEntreprise.getEmail())).thenReturn(Optional.of(autreEntreprise));
+        when(candidatureRepository.findByIdWithDetails(candidature.getId())).thenReturn(Optional.of(candidature));
+
+        assertThrows(AccessDeniedException.class, () -> candidatureService.telechargerCv(
+                candidature.getId(), autreEntreprise.getEmail()));
     }
 
     @ParameterizedTest

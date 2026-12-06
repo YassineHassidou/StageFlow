@@ -50,7 +50,6 @@ public class AuthController {
         etudiant.setPrenom(request.prenom());
         etudiant.setTelephone(request.telephone());
         etudiant.setFiliere(request.filiere());
-        etudiant.setCv(request.cv());
         etudiant.setNiveau(request.niveau());
         return creerReponse(etudiantRepository.save(etudiant));
     }
