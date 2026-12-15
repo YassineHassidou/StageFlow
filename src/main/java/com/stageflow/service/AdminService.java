@@ -29,6 +29,7 @@ public class AdminService {
     private final UtilisateurRepository utilisateurRepository;
     private final OffreRepository offreRepository;
     private final CandidatureRepository candidatureRepository;
+    private final CvStorageService cvStorageService;
 
     @Transactional(readOnly = true)
     public List<AdminEtudiantResponse> listerEtudiants() {
@@ -67,11 +68,17 @@ public class AdminService {
         }
 
         if (utilisateur instanceof Etudiant etudiant) {
+            candidatureRepository.findByEtudiantIdWithDetails(etudiant.getId()).stream()
+                    .map(candidature -> candidature.getCvFichier())
+                    .forEach(cvStorageService::deleteAfterCommit);
             candidatureRepository.deleteByEtudiantId(etudiant.getId());
         } else if (utilisateur instanceof Entreprise entreprise) {
             List<Offre> offres = offreRepository.trouverParEntreprise(entreprise.getId());
             List<Long> offreIds = offres.stream().map(Offre::getId).toList();
             if (!offreIds.isEmpty()) {
+                offres.forEach(offre -> candidatureRepository.findByOffreId(offre.getId()).stream()
+                        .map(candidature -> candidature.getCvFichier())
+                        .forEach(cvStorageService::deleteAfterCommit));
                 candidatureRepository.deleteByOffreIdIn(offreIds);
                 offreRepository.deleteAllInBatch(offres);
             }

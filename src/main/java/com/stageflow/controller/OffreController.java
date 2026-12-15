@@ -9,6 +9,7 @@ import com.stageflow.entity.Utilisateur;
 import com.stageflow.repository.CandidatureRepository;
 import com.stageflow.repository.OffreRepository;
 import com.stageflow.repository.UtilisateurRepository;
+import com.stageflow.service.CvStorageService;
 import jakarta.validation.Valid;
 import java.util.List;
 import lombok.RequiredArgsConstructor;
@@ -26,6 +27,7 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.server.ResponseStatusException;
+import org.springframework.transaction.annotation.Transactional;
 
 @RestController
 @RequestMapping("/api")
@@ -34,6 +36,7 @@ public class OffreController {
     private final OffreRepository offreRepository;
     private final UtilisateurRepository utilisateurRepository;
     private final CandidatureRepository candidatureRepository;
+    private final CvStorageService cvStorageService;
 
     @GetMapping("/offres")
     public List<OffreResponse> lister(@RequestParam(required = false) String keyword,
@@ -68,9 +71,14 @@ public class OffreController {
 
     @DeleteMapping("/offres/{id}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
+    @Transactional
     public void supprimer(@PathVariable Long id, Authentication authentication) {
         Offre offre = trouverOffre(id);
         verifierProprietaire(offre, entrepriseConnectee(authentication));
+        candidatureRepository.findByOffreId(offre.getId()).stream()
+                .map(candidature -> candidature.getCvFichier())
+                .forEach(cvStorageService::deleteAfterCommit);
+        candidatureRepository.deleteByOffreId(offre.getId());
         offreRepository.delete(offre);
     }
 

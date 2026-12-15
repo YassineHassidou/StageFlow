@@ -3,6 +3,9 @@ package com.stageflow.service;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.io.InputStream;
+import java.util.zip.ZipEntry;
+import java.util.zip.ZipInputStream;
 import java.util.Locale;
 import java.util.Set;
 import java.util.UUID;
@@ -11,6 +14,8 @@ import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
 import org.springframework.web.server.ResponseStatusException;
+import org.springframework.transaction.support.TransactionSynchronization;
+import org.springframework.transaction.support.TransactionSynchronizationManager;
 
 @Service
 public class CvStorageService {
@@ -25,6 +30,7 @@ public class CvStorageService {
     public StoredCv store(MultipartFile file) {
         String originalName = validateAndGetOriginalName(file);
         String extension = originalName.substring(originalName.lastIndexOf('.')).toLowerCase(Locale.ROOT);
+        validateContent(file, extension);
         String storedName = UUID.randomUUID() + extension;
         try {
             Files.createDirectories(uploadDirectory);
@@ -40,6 +46,25 @@ public class CvStorageService {
 
     public void validate(MultipartFile file) {
         validateAndGetOriginalName(file);
+    }
+
+    public void deleteAfterCommit(String storedName) {
+        if (storedName == null || storedName.isBlank()) return;
+        Runnable deletion = () -> {
+            try {
+                Files.deleteIfExists(findStoredFile(storedName));
+            } catch (ResponseStatusException | IOException ignored) {
+                // Missing files do not prevent database cleanup.
+            }
+        };
+        if (TransactionSynchronizationManager.isSynchronizationActive()) {
+            TransactionSynchronizationManager.registerSynchronization(new TransactionSynchronization() {
+                @Override
+                public void afterCommit() { deletion.run(); }
+            });
+        } else {
+            deletion.run();
+        }
     }
 
     public Path findStoredFile(String storedName) {
@@ -95,6 +120,40 @@ public class CvStorageService {
                     "Format de CV invalide. Formats accept\u00e9s : PDF, DOC ou DOCX.");
         }
         return originalName;
+    }
+
+    private void validateContent(MultipartFile file, String extension) {
+        try (InputStream input = file.getInputStream()) {
+            byte[] header = input.readNBytes(8);
+            boolean valid = switch (extension) {
+                case ".pdf" -> header.length >= 5 && header[0] == '%' && header[1] == 'P'
+                        && header[2] == 'D' && header[3] == 'F' && header[4] == '-';
+                case ".doc" -> header.length >= 8 && (header[0] & 0xff) == 0xd0
+                        && (header[1] & 0xff) == 0xcf && (header[2] & 0xff) == 0x11
+                        && (header[3] & 0xff) == 0xe0 && (header[4] & 0xff) == 0xa1
+                        && (header[5] & 0xff) == 0xb1 && (header[6] & 0xff) == 0x1a
+                        && (header[7] & 0xff) == 0xe1;
+                case ".docx" -> header.length >= 4 && header[0] == 'P' && header[1] == 'K'
+                        && header[2] == 3 && header[3] == 4 && containsWordDocument(file);
+                default -> false;
+            };
+            if (!valid) {
+                throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
+                        "Le contenu du fichier ne correspond pas à son extension.");
+            }
+        } catch (IOException exception) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Le fichier CV est illisible.", exception);
+        }
+    }
+
+    private boolean containsWordDocument(MultipartFile file) throws IOException {
+        try (ZipInputStream zip = new ZipInputStream(file.getInputStream())) {
+            ZipEntry entry;
+            while ((entry = zip.getNextEntry()) != null) {
+                if ("word/document.xml".equals(entry.getName())) return true;
+            }
+            return false;
+        }
     }
 
     private ResponseStatusException fichierIntrouvable() {

@@ -33,6 +33,10 @@ public interface CandidatureRepository extends JpaRepository<Candidature, Long> 
     int deleteByEtudiantId(@Param("etudiantId") Long etudiantId);
 
     @Modifying
+    @Query("delete from Candidature c where c.offre.id = :offreId")
+    int deleteByOffreId(@Param("offreId") Long offreId);
+
+    @Modifying
     @Query("delete from Candidature c where c.offre.id in :offreIds")
     int deleteByOffreIdIn(@Param("offreIds") List<Long> offreIds);
 }

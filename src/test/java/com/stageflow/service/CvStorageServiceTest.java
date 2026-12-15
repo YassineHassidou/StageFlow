@@ -49,14 +49,14 @@ class CvStorageServiceTest {
     @Test
     void storesWithRandomNameAndKeepsOnlySafeOriginalBasename() throws java.io.IOException {
         MockMultipartFile file = new MockMultipartFile("cv", "..\\..\\resume.PDF", "application/pdf",
-                "pdf".getBytes());
+                "%PDF-1.7\npdf".getBytes());
 
         StoredCv stored = cvStorageService.store(file);
 
         UUID.fromString(stored.fileName().substring(0, stored.fileName().lastIndexOf('.')));
         assertEquals(".pdf", stored.fileName().substring(stored.fileName().lastIndexOf('.')));
         assertEquals("resume.PDF", stored.originalFileName());
-        assertEquals("pdf", cvStorageService.findStoredFile(stored.fileName()).toFile().exists()
+        assertEquals("%PDF-1.7\npdf", cvStorageService.findStoredFile(stored.fileName()).toFile().exists()
                 ? java.nio.file.Files.readString(cvStorageService.findStoredFile(stored.fileName())) : "");
     }
 }

@@ -15,6 +15,7 @@ public interface OffreRepository extends JpaRepository<Offre, Long> {
             + "where (:keyword is null or lower(o.titre) like lower(concat('%', :keyword, '%')) "
             + "or lower(o.description) like lower(concat('%', :keyword, '%'))) "
             + "and (:secteur is null or lower(o.secteur) = lower(:secteur)) "
+            + "and (o.dateLimite is null or o.dateLimite >= current_date) "
             + "order by o.datePublication desc")
     List<Offre> rechercher(@Param("keyword") String keyword, @Param("secteur") String secteur);
 

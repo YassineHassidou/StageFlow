@@ -40,6 +40,8 @@ class AdminServiceTest {
     private OffreRepository offreRepository;
     @Mock
     private CandidatureRepository candidatureRepository;
+    @Mock
+    private CvStorageService cvStorageService;
     @InjectMocks
     private AdminService adminService;
 

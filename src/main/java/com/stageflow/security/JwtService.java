@@ -19,7 +19,18 @@ public class JwtService {
 
     public JwtService(@Value("${stageflow.jwt.secret}") String secret,
                       @Value("${stageflow.jwt.expiration-ms}") long expirationMs) {
-        this.signingKey = Keys.hmacShaKeyFor(Decoders.BASE64.decode(secret));
+        byte[] keyBytes;
+        try {
+            keyBytes = Decoders.BASE64.decode(secret);
+        } catch (RuntimeException exception) {
+            throw new IllegalArgumentException(
+                    "STAGEFLOW_JWT_SECRET must contain a valid Base64-encoded secret.", exception);
+        }
+        if (keyBytes.length < 32) {
+            throw new IllegalArgumentException(
+                    "STAGEFLOW_JWT_SECRET must decode to at least 32 bytes (256 bits).");
+        }
+        this.signingKey = Keys.hmacShaKeyFor(keyBytes);
         this.expirationMs = expirationMs;
     }
 
