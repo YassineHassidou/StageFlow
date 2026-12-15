@@ -12,6 +12,7 @@ import com.stageflow.entity.Entreprise;
 import com.stageflow.entity.Etudiant;
 import com.stageflow.entity.Offre;
 import com.stageflow.entity.StatutCandidature;
+import com.stageflow.entity.StatutOffre;
 import com.stageflow.repository.CandidatureRepository;
 import com.stageflow.repository.OffreRepository;
 import com.stageflow.repository.UtilisateurRepository;
@@ -87,6 +88,21 @@ class CandidatureServiceTest {
                 () -> candidatureService.postuler(offre.getId(), etudiant.getEmail(), null, null));
 
         assertEquals(HttpStatus.BAD_REQUEST, exception.getStatusCode());
+        verify(candidatureRepository, never()).save(any());
+    }
+
+    @Test
+    void refusesApplicationToClosedOfferWithRequestedMessage() {
+        offre.setStatut(StatutOffre.FERMEE);
+        when(utilisateurRepository.findByEmail(etudiant.getEmail())).thenReturn(Optional.of(etudiant));
+        when(offreRepository.findByIdWithEntreprise(offre.getId())).thenReturn(Optional.of(offre));
+
+        ResponseStatusException exception = assertThrows(ResponseStatusException.class,
+                () -> candidatureService.postuler(offre.getId(), etudiant.getEmail(), null, null));
+
+        assertEquals(HttpStatus.BAD_REQUEST, exception.getStatusCode());
+        assertEquals("Cette offre n'accepte plus de candidatures", exception.getReason());
+        verify(cvStorageService, never()).validate(any());
         verify(candidatureRepository, never()).save(any());
     }
 

@@ -55,7 +55,8 @@ public class ApiExceptionHandler {
         HttpStatus status = HttpStatus.valueOf(exception.getStatusCode().value());
         String message = exception.getReason() == null ? status.getReasonPhrase() : exception.getReason();
         String error = status == HttpStatus.NOT_FOUND ? "Introuvable"
-                : status == HttpStatus.BAD_REQUEST ? "Requ\u00eate invalide" : status.getReasonPhrase();
+                : status == HttpStatus.BAD_REQUEST ? "Requ\u00eate invalide"
+                : status == HttpStatus.CONFLICT ? "Conflit" : status.getReasonPhrase();
         return org.springframework.http.ResponseEntity.status(status)
                 .body(new ApiError(status.value(), error, message, Map.of()));
     }

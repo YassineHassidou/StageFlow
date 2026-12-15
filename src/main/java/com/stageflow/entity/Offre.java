@@ -2,6 +2,7 @@ package com.stageflow.entity;
 
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
+import jakarta.persistence.Enumerated;
 import jakarta.persistence.FetchType;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
@@ -40,6 +41,13 @@ public class Offre {
     private LocalDate dateLimite;
     private String secteur;
 
+    @Enumerated(jakarta.persistence.EnumType.STRING)
+    @Column(nullable = true)
+    private StatutOffre statut = StatutOffre.OUVERTE;
+
+    @Column(nullable = true)
+    private Boolean visible = true;
+
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
     @JoinColumn(name = "entreprise_id", nullable = false)
     private Entreprise entreprise;
@@ -49,5 +57,19 @@ public class Offre {
         if (datePublication == null) {
             datePublication = LocalDate.now();
         }
+        if (statut == null) {
+            statut = StatutOffre.OUVERTE;
+        }
+        if (visible == null) {
+            visible = true;
+        }
+    }
+
+    public StatutOffre getStatutEffectif() {
+        return statut == null ? StatutOffre.OUVERTE : statut;
+    }
+
+    public boolean isVisibleEffectivement() {
+        return visible == null || visible;
     }
 }

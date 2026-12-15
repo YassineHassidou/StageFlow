@@ -9,6 +9,7 @@ import com.stageflow.entity.Etudiant;
 import com.stageflow.entity.Offre;
 import com.stageflow.entity.Role;
 import com.stageflow.entity.StatutCandidature;
+import com.stageflow.entity.StatutOffre;
 import com.stageflow.entity.Utilisateur;
 import com.stageflow.repository.CandidatureRepository;
 import com.stageflow.repository.OffreRepository;
@@ -38,6 +39,10 @@ public class CandidatureService {
     public CandidatureResponse postuler(Long offreId, String email, MultipartFile cv, String diplome) {
         Etudiant etudiant = etudiantConnecte(email);
         Offre offre = trouverOffre(offreId);
+        if (offre.getStatutEffectif() != StatutOffre.OUVERTE || !offre.isVisibleEffectivement()) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
+                    "Cette offre n'accepte plus de candidatures");
+        }
         cvStorageService.validate(cv);
 
         if (candidatureRepository.existsByEtudiantIdAndOffreId(etudiant.getId(), offre.getId())) {

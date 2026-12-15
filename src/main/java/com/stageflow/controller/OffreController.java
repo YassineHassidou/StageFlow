@@ -9,7 +9,7 @@ import com.stageflow.entity.Utilisateur;
 import com.stageflow.repository.CandidatureRepository;
 import com.stageflow.repository.OffreRepository;
 import com.stageflow.repository.UtilisateurRepository;
-import com.stageflow.service.CvStorageService;
+import com.stageflow.service.OffreService;
 import jakarta.validation.Valid;
 import java.util.List;
 import lombok.RequiredArgsConstructor;
@@ -36,18 +36,17 @@ public class OffreController {
     private final OffreRepository offreRepository;
     private final UtilisateurRepository utilisateurRepository;
     private final CandidatureRepository candidatureRepository;
-    private final CvStorageService cvStorageService;
+    private final OffreService offreService;
 
     @GetMapping("/offres")
     public List<OffreResponse> lister(@RequestParam(required = false) String keyword,
                                       @RequestParam(required = false) String secteur) {
-        return offreRepository.rechercher(normaliser(keyword), normaliser(secteur)).stream()
-                .map(OffreResponse::from).toList();
+        return offreService.catalogue(keyword, secteur);
     }
 
     @GetMapping("/offres/{id}")
-    public OffreResponse detail(@PathVariable Long id) {
-        return OffreResponse.from(trouverOffre(id));
+    public OffreResponse detail(@PathVariable Long id, Authentication authentication) {
+        return offreService.detail(id, authentication.getName());
     }
 
     @PostMapping("/offres")
@@ -73,13 +72,12 @@ public class OffreController {
     @ResponseStatus(HttpStatus.NO_CONTENT)
     @Transactional
     public void supprimer(@PathVariable Long id, Authentication authentication) {
-        Offre offre = trouverOffre(id);
-        verifierProprietaire(offre, entrepriseConnectee(authentication));
-        candidatureRepository.findByOffreId(offre.getId()).stream()
-                .map(candidature -> candidature.getCvFichier())
-                .forEach(cvStorageService::deleteAfterCommit);
-        candidatureRepository.deleteByOffreId(offre.getId());
-        offreRepository.delete(offre);
+        offreService.supprimer(id, authentication.getName());
+    }
+
+    @org.springframework.web.bind.annotation.PatchMapping("/entreprise/offres/{id}/cloturer")
+    public OffreResponse cloturer(@PathVariable Long id, Authentication authentication) {
+        return offreService.cloturer(id, authentication.getName());
     }
 
     @GetMapping("/entreprise/offres")
@@ -119,7 +117,4 @@ public class OffreController {
         offre.setDateLimite(request.dateLimite());
     }
 
-    private String normaliser(String value) {
-        return value == null || value.isBlank() ? null : value.trim();
-    }
 }

@@ -55,6 +55,7 @@ public class SecurityConfig {
                         .requestMatchers(HttpMethod.PUT, "/api/offres/**").hasRole("ENTREPRISE")
                         .requestMatchers(HttpMethod.DELETE, "/api/offres/**").hasRole("ENTREPRISE")
                         .requestMatchers(HttpMethod.GET, "/api/entreprise/offres").hasRole("ENTREPRISE")
+                        .requestMatchers(HttpMethod.PATCH, "/api/entreprise/offres/*/cloturer").hasRole("ENTREPRISE")
                         .requestMatchers(HttpMethod.POST, "/api/offres/*/candidatures").hasRole("ETUDIANT")
                         .requestMatchers(HttpMethod.GET, "/api/etudiant/candidatures").hasRole("ETUDIANT")
                         .requestMatchers(HttpMethod.GET, "/api/entreprise/candidatures").hasRole("ENTREPRISE")
@@ -89,7 +90,7 @@ public class SecurityConfig {
                 "http://localhost:5173",
                 "http://localhost:5175",
                 "http://127.0.0.1:5175"));
-        configuration.setAllowedMethods(List.of("GET", "POST", "PUT", "DELETE", "OPTIONS"));
+        configuration.setAllowedMethods(List.of("GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"));
         configuration.setAllowedHeaders(List.of("Authorization", "Content-Type"));
         configuration.setExposedHeaders(List.of("Content-Disposition"));
         configuration.setAllowCredentials(true);

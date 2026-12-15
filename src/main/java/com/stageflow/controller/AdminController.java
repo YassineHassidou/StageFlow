@@ -3,7 +3,9 @@ package com.stageflow.controller;
 import com.stageflow.dto.AdminEntrepriseResponse;
 import com.stageflow.dto.AdminEtudiantResponse;
 import com.stageflow.dto.AdminUtilisateurResponse;
+import com.stageflow.dto.AdminOffreResponse;
 import com.stageflow.service.AdminService;
+import com.stageflow.service.OffreService;
 import java.util.List;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
@@ -14,12 +16,25 @@ import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
+import org.springframework.security.core.Authentication;
+import org.springframework.web.bind.annotation.PatchMapping;
 
 @RestController
 @RequestMapping("/api/admin")
 @RequiredArgsConstructor
 public class AdminController {
     private final AdminService adminService;
+    private final OffreService offreService;
+
+    @GetMapping("/offres")
+    public List<AdminOffreResponse> offres(Authentication authentication) {
+        return offreService.offresAdmin(authentication.getName());
+    }
+
+    @PatchMapping("/offres/{id}/visibilite")
+    public AdminOffreResponse basculerVisibilite(@PathVariable Long id, Authentication authentication) {
+        return offreService.basculerVisibilite(id, authentication.getName());
+    }
 
     @GetMapping("/etudiants")
     public List<AdminEtudiantResponse> etudiants() {
