@@ -41,6 +41,15 @@ public class Offre {
     private LocalDate dateLimite;
     private String secteur;
 
+    @Column(nullable = true)
+    private Integer places = 1;
+
+    private String lieu;
+    @Column(length = 5000)
+    private String competences;
+    private LocalDate dateDebut;
+    private LocalDate dateFin;
+
     @Enumerated(jakarta.persistence.EnumType.STRING)
     @Column(nullable = true)
     private StatutOffre statut = StatutOffre.OUVERTE;
@@ -63,6 +72,9 @@ public class Offre {
         if (visible == null) {
             visible = true;
         }
+        if (places == null) {
+            places = 1;
+        }
     }
 
     public StatutOffre getStatutEffectif() {
@@ -71,5 +83,9 @@ public class Offre {
 
     public boolean isVisibleEffectivement() {
         return visible == null || visible;
+    }
+
+    public int getPlacesEffectives() {
+        return places == null ? 1 : places;
     }
 }

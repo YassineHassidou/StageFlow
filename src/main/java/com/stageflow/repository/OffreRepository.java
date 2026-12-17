@@ -1,14 +1,20 @@
 package com.stageflow.repository;
 
 import com.stageflow.entity.Offre;
+import jakarta.persistence.LockModeType;
 import java.util.List;
 import java.util.Optional;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Lock;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 import com.stageflow.entity.StatutOffre;
 
 public interface OffreRepository extends JpaRepository<Offre, Long> {
+    @Lock(LockModeType.PESSIMISTIC_WRITE)
+    @Query("select o from Offre o where o.id = :id")
+    Optional<Offre> findByIdForUpdate(@Param("id") Long id);
+
     @Query("select o from Offre o join fetch o.entreprise e where o.id = :id")
     Optional<Offre> findByIdWithEntreprise(@Param("id") Long id);
 

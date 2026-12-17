@@ -1,0 +1,23 @@
+{
+  "checks": [
+    "Connexion admin-r11@example.test",
+    "Connexion leaprincipal@example.test",
+    "Octets Conventionprincipal.pdf",
+    "Connexion learelance@example.test",
+    "Octets Conventionrelance.pdf",
+    "Persistance après redémarrage, aucun renvoi"
+  ],
+  "calls": [
+    "POST /api/auth/login 200",
+    "GET /api/admin/utilisateurs 200",
+    "POST /api/auth/login 200",
+    "GET /api/offres 200",
+    "GET /api/etudiant/candidatures 200",
+    "GET /api/candidatures/1/convention 200",
+    "POST /api/auth/login 200",
+    "GET /api/offres 200",
+    "GET /api/etudiant/candidatures 200",
+    "GET /api/candidatures/2/convention 200"
+  ],
+  "errors": []
+}

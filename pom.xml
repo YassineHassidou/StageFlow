@@ -31,6 +31,15 @@
     </properties>
     <dependencies>
         <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-mail</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>org.apache.pdfbox</groupId>
+            <artifactId>pdfbox</artifactId>
+            <version>3.0.8</version>
+        </dependency>
+        <dependency>
             <groupId>io.jsonwebtoken</groupId>
             <artifactId>jjwt-api</artifactId>
             <version>0.12.6</version>
@@ -103,6 +112,19 @@
 
     <build>
         <plugins>
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-surefire-plugin</artifactId>
+                <configuration>
+                    <environmentVariables>
+                        <STAGEFLOW_MAIL_MODE>LOG</STAGEFLOW_MAIL_MODE>
+                        <STAGEFLOW_JWT_SECRET>c3RhZ2VmbG93LXRlc3Qta2V5LW5vdC1mb3ItcHJvZHVjdGlvbi0yMDI2</STAGEFLOW_JWT_SECRET>
+                        <STAGEFLOW_ADMIN_EMAIL>admin-test@example.test</STAGEFLOW_ADMIN_EMAIL>
+                        <STAGEFLOW_ADMIN_PASSWORD>Test-Only-Admin-2026!</STAGEFLOW_ADMIN_PASSWORD>
+                        <STAGEFLOW_ADMIN_NOM>Administrateur test</STAGEFLOW_ADMIN_NOM>
+                    </environmentVariables>
+                </configuration>
+            </plugin>
             <plugin>
                 <groupId>org.springframework.boot</groupId>
                 <artifactId>spring-boot-maven-plugin</artifactId>

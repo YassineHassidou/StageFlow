@@ -2,13 +2,17 @@ package com.stageflow.service;
 
 import java.io.IOException;
 import java.nio.file.Files;
+import java.nio.file.LinkOption;
+import java.nio.file.NoSuchFileException;
 import java.nio.file.Path;
+import java.nio.file.StandardOpenOption;
 import java.io.InputStream;
 import java.util.zip.ZipEntry;
 import java.util.zip.ZipInputStream;
 import java.util.Locale;
 import java.util.Set;
 import java.util.UUID;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
@@ -18,30 +22,67 @@ import org.springframework.transaction.support.TransactionSynchronization;
 import org.springframework.transaction.support.TransactionSynchronizationManager;
 
 @Service
+@Slf4j
 public class CvStorageService {
     private static final long MAX_CV_SIZE = 5L * 1024 * 1024;
     private static final Set<String> ALLOWED_EXTENSIONS = Set.of(".pdf", ".doc", ".docx");
     private final Path uploadDirectory;
+    private final Path profileDirectory;
 
     public CvStorageService(@Value("${app.upload-dir:./uploads}") String uploadDir) {
-        this.uploadDirectory = Path.of(uploadDir).toAbsolutePath().normalize().resolve("cv").normalize();
+        Path privateDirectory = Path.of(uploadDir).toAbsolutePath().normalize();
+        this.uploadDirectory = privateDirectory.resolve("cv");
+        this.profileDirectory = privateDirectory.resolve("cv-profil");
     }
 
     public StoredCv store(MultipartFile file) {
+        return store(file, validateAndGetOriginalName(file), uploadDirectory);
+    }
+
+    public StoredCv storeProfile(MultipartFile file) {
         String originalName = validateAndGetOriginalName(file);
+        return store(file, originalName, profileDirectory);
+    }
+
+    private StoredCv store(MultipartFile file, String originalName, Path directory) {
         String extension = originalName.substring(originalName.lastIndexOf('.')).toLowerCase(Locale.ROOT);
         validateContent(file, extension);
         String storedName = UUID.randomUUID() + extension;
+        Path destination = directory.resolve(storedName);
+        boolean cree = false;
         try {
-            Files.createDirectories(uploadDirectory);
-            try (var input = file.getInputStream()) {
-                Files.copy(input, uploadDirectory.resolve(storedName));
+            Files.createDirectories(directory);
+            try (var input = file.getInputStream();
+                 var output = Files.newOutputStream(destination, StandardOpenOption.CREATE_NEW, StandardOpenOption.WRITE)) {
+                cree = true;
+                input.transferTo(output);
             }
         } catch (IOException exception) {
+            if (cree) {
+                nettoyerNouveauCv(destination);
+            }
             throw new ResponseStatusException(HttpStatus.INTERNAL_SERVER_ERROR,
                     "Le fichier CV n\u2019a pas pu \u00eatre enregistr\u00e9.", exception);
         }
+        if (TransactionSynchronizationManager.isSynchronizationActive()) {
+            TransactionSynchronizationManager.registerSynchronization(new TransactionSynchronization() {
+                @Override
+                public void afterCompletion(int status) {
+                    if (status == STATUS_ROLLED_BACK) {
+                        nettoyerNouveauCv(destination);
+                    }
+                }
+            });
+        }
         return new StoredCv(storedName, originalName);
+    }
+
+    private void nettoyerNouveauCv(Path destination) {
+        try {
+            Files.deleteIfExists(destination);
+        } catch (IOException exception) {
+            log.warn("Échec du nettoyage du CV temporaire {}", destination.getFileName(), exception);
+        }
     }
 
     public void validate(MultipartFile file) {
@@ -49,12 +90,22 @@ public class CvStorageService {
     }
 
     public void deleteAfterCommit(String storedName) {
+        deleteAfterCommit(storedName, uploadDirectory);
+    }
+
+    public void deleteProfileAfterCommit(String storedName) {
+        deleteAfterCommit(storedName, profileDirectory);
+    }
+
+    private void deleteAfterCommit(String storedName, Path directory) {
         if (storedName == null || storedName.isBlank()) return;
         Runnable deletion = () -> {
             try {
-                Files.deleteIfExists(findStoredFile(storedName));
-            } catch (ResponseStatusException | IOException ignored) {
+                Files.deleteIfExists(findStoredFile(storedName, directory));
+            } catch (ResponseStatusException ignored) {
                 // Missing files do not prevent database cleanup.
+            } catch (IOException exception) {
+                log.warn("Échec du nettoyage d’un CV après validation de la transaction", exception);
             }
         };
         if (TransactionSynchronizationManager.isSynchronizationActive()) {
@@ -68,6 +119,30 @@ public class CvStorageService {
     }
 
     public Path findStoredFile(String storedName) {
+        return findStoredFile(storedName, uploadDirectory);
+    }
+
+    public Path findProfileFile(String storedName) {
+        return findStoredFile(storedName, profileDirectory);
+    }
+
+    public CvCandidatureBinaire lireCvCandidature(CvDownload cv) {
+        try (InputStream input = Files.newInputStream(cv.path(), LinkOption.NOFOLLOW_LINKS)) {
+            byte[] contenu = input.readNBytes((int) MAX_CV_SIZE + 1);
+            if (contenu.length > MAX_CV_SIZE) {
+                throw new ResponseStatusException(HttpStatus.INTERNAL_SERVER_ERROR,
+                        "Le fichier CV enregistré dépasse la taille autorisée.");
+            }
+            return new CvCandidatureBinaire(contenu, cv.originalFileName(), cv.contentType());
+        } catch (NoSuchFileException exception) {
+            throw fichierIntrouvable();
+        } catch (IOException exception) {
+            throw new ResponseStatusException(HttpStatus.INTERNAL_SERVER_ERROR, "Le fichier CV n'a pas pu être lu.",
+                    exception);
+        }
+    }
+
+    private Path findStoredFile(String storedName, Path directory) {
         if (storedName == null || storedName.isBlank()) {
             throw fichierIntrouvable();
         }
@@ -81,8 +156,8 @@ public class CvStorageService {
         } catch (IllegalArgumentException exception) {
             throw fichierIntrouvable();
         }
-        Path path = uploadDirectory.resolve(storedName).normalize();
-        if (!path.getParent().equals(uploadDirectory) || !Files.isRegularFile(path)) {
+        Path path = directory.resolve(storedName).normalize();
+        if (!path.getParent().equals(directory) || !Files.isRegularFile(path, LinkOption.NOFOLLOW_LINKS)) {
             throw fichierIntrouvable();
         }
         return path;
@@ -118,6 +193,10 @@ public class CvStorageService {
                 || !ALLOWED_EXTENSIONS.contains(originalName.substring(extensionIndex).toLowerCase(Locale.ROOT))) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
                     "Format de CV invalide. Formats accept\u00e9s : PDF, DOC ou DOCX.");
+        }
+        if (originalName.length() > 255) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
+                    "Le nom du fichier CV ne doit pas dépasser 255 caractères.");
         }
         return originalName;
     }

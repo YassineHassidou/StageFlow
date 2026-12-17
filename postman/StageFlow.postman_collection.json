@@ -1,723 +1,3860 @@
 {
-    "info":  {
-                 "name":  "StageFlow API",
-                 "description":  "Requ?tes disponibles du backend StageFlow : authentification, candidatures et administration.",
-                 "schema":  "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
-             },
-    "variable":  [
-                     {
-                         "key":  "baseUrl",
-                         "value":  "http://localhost:8080"
-                     },
-                     {
-                         "key":  "token",
-                         "value":  ""
-                     },
-                     {
-                         "key":  "studentEmail",
-                         "value":  "etudiant.test@stageflow.com"
-                     },
-                     {
-                         "key":  "studentPassword",
-                         "value":  "Etudiant123!"
-                     },
-                     {
-                         "key":  "companyEmail",
-                         "value":  "entreprise.test@stageflow.com"
-                     },
-                     {
-                         "key":  "companyPassword",
-                         "value":  "Entreprise123!"
-                     },
-                     {
-                         "key":  "adminEmail",
-                         "value":  "admin@stageflow.com"
-                     },
-                     {
-                         "key":  "adminPassword",
-                         "value":  "Admin123!"
-                     },
-                     {
-                         "key":  "offreId",
-                         "value":  "1"
-                     },
-                     {
-                         "key":  "candidatureId",
-                         "value":  ""
-                     },
-                     {
-                         "key":  "userId",
-                         "value":  ""
-                     }
-                 ],
-    "item":  [
-                 {
-                     "name":  "Auth",
-                     "item":  [
-                                  {
-                                      "name":  "Inscription étudiant",
-                                      "request":  {
-                                                      "method":  "POST",
-                                                      "header":  [
-                                                                     {
-                                                                         "key":  "Content-Type",
-                                                                         "value":  "application/json"
-                                                                     }
-                                                                 ],
-                                                      "body":  {
-                                                                   "mode":  "raw",
-                                                                   "raw":  "{\n  \"email\": \"{{studentEmail}}\",\n  \"motDePasse\": \"{{studentPassword}}\",\n  \"nom\": \"Test\",\n  \"prenom\": \"Etudiant\",\n  \"telephone\": \"0600000000\",\n  \"filiere\": \"Informatique\",\n  \"niveau\": \"Master 1\"\n}"
-                                                               },
-                                                      "url":  "{{baseUrl}}/api/auth/register/etudiant"
-                                                  },
-                                      "event":  [
-                                                    {
-                                                        "listen":  "test",
-                                                        "script":  {
-                                                                       "type":  "text/javascript",
-                                                                       "exec":  [
-                                                                                    "if (pm.response.code === 200 || pm.response.code === 201) {",
-                                                                                    "  const data = pm.response.json();",
-                                                                                    "  if (data.token) pm.collectionVariables.set(\u0027token\u0027, data.token);",
-                                                                                    "}"
-                                                                                ]
-                                                                   }
-                                                    }
-                                                ]
-                                  },
-                                  {
-                                      "name":  "Inscription entreprise",
-                                      "request":  {
-                                                      "method":  "POST",
-                                                      "header":  [
-                                                                     {
-                                                                         "key":  "Content-Type",
-                                                                         "value":  "application/json"
-                                                                     }
-                                                                 ],
-                                                      "body":  {
-                                                                   "mode":  "raw",
-                                                                   "raw":  "{\n  \"email\": \"{{companyEmail}}\",\n  \"motDePasse\": \"{{companyPassword}}\",\n  \"nomEntreprise\": \"Entreprise Test\",\n  \"secteur\": \"Informatique\",\n  \"nomDirigeant\": \"Dirigeant Test\",\n  \"adresse\": \"Paris\",\n  \"siteWeb\": \"https://example.com\"\n}"
-                                                               },
-                                                      "url":  "{{baseUrl}}/api/auth/register/entreprise"
-                                                  },
-                                      "event":  [
-                                                    {
-                                                        "listen":  "test",
-                                                        "script":  {
-                                                                       "type":  "text/javascript",
-                                                                       "exec":  [
-                                                                                    "if (pm.response.code === 200 || pm.response.code === 201) {",
-                                                                                    "  const data = pm.response.json();",
-                                                                                    "  if (data.token) pm.collectionVariables.set(\u0027token\u0027, data.token);",
-                                                                                    "}"
-                                                                                ]
-                                                                   }
-                                                    }
-                                                ]
-                                  },
-                                  {
-                                      "name":  "Connexion étudiant",
-                                      "request":  {
-                                                      "method":  "POST",
-                                                      "header":  [
-                                                                     {
-                                                                         "key":  "Content-Type",
-                                                                         "value":  "application/json"
-                                                                     }
-                                                                 ],
-                                                      "body":  {
-                                                                   "mode":  "raw",
-                                                                   "raw":  "{\n  \"email\": \"{{studentEmail}}\",\n  \"motDePasse\": \"{{studentPassword}}\"\n}"
-                                                               },
-                                                      "url":  "{{baseUrl}}/api/auth/login"
-                                                  },
-                                      "event":  [
-                                                    {
-                                                        "listen":  "test",
-                                                        "script":  {
-                                                                       "type":  "text/javascript",
-                                                                       "exec":  [
-                                                                                    "if (pm.response.code === 200) {",
-                                                                                    "  const data = pm.response.json();",
-                                                                                    "  if (data.token) pm.collectionVariables.set(\u0027token\u0027, data.token);",
-                                                                                    "}"
-                                                                                ]
-                                                                   }
-                                                    }
-                                                ]
-                                  },
-                                  {
-                                      "name":  "Connexion entreprise",
-                                      "request":  {
-                                                      "method":  "POST",
-                                                      "header":  [
-                                                                     {
-                                                                         "key":  "Content-Type",
-                                                                         "value":  "application/json"
-                                                                     }
-                                                                 ],
-                                                      "body":  {
-                                                                   "mode":  "raw",
-                                                                   "raw":  "{\n  \"email\": \"{{companyEmail}}\",\n  \"motDePasse\": \"{{companyPassword}}\"\n}"
-                                                               },
-                                                      "url":  "{{baseUrl}}/api/auth/login"
-                                                  },
-                                      "event":  [
-                                                    {
-                                                        "listen":  "test",
-                                                        "script":  {
-                                                                       "type":  "text/javascript",
-                                                                       "exec":  [
-                                                                                    "if (pm.response.code === 200) {",
-                                                                                    "  const data = pm.response.json();",
-                                                                                    "  if (data.token) pm.collectionVariables.set(\u0027token\u0027, data.token);",
-                                                                                    "}"
-                                                                                ]
-                                                                   }
-                                                    }
-                                                ]
-                                  },
-                                  {
-                                      "name":  "Connexion administrateur (compte seedé)",
-                                      "request":  {
-                                                      "method":  "POST",
-                                                      "header":  [
-                                                                     {
-                                                                         "key":  "Content-Type",
-                                                                         "value":  "application/json"
-                                                                     }
-                                                                 ],
-                                                      "body":  {
-                                                                   "mode":  "raw",
-                                                                   "raw":  "{\n  \"email\": \"{{adminEmail}}\",\n  \"motDePasse\": \"{{adminPassword}}\"\n}"
-                                                               },
-                                                      "url":  "{{baseUrl}}/api/auth/login"
-                                                  }
-                                  },
-                                  {
-                                      "name":  "D?poser une candidature (?tudiant)",
-                                      "request":  {
-                                                      "method":  "POST",
-                                                      "header":  [
-                                                                     {
-                                                                         "key":  "Authorization",
-                                                                         "value":  "Bearer {{token}}"
-                                                                     }
-                                                                 ],
-                                                      "body":  {
-                                                                   "mode":  "formdata",
-                                                                   "formdata":  [
-                                                                                    {
-                                                                                        "key":  "cv",
-                                                                                        "type":  "file",
-                                                                                        "src":  ""
-                                                                                    },
-                                                                                    {
-                                                                                        "key":  "diplome",
-                                                                                        "value":  "Licence Informatique",
-                                                                                        "type":  "text"
-                                                                                    }
-                                                                                ]
-                                                               },
-                                                      "url":  "{{baseUrl}}/api/offres/{{offreId}}/candidatures"
-                                                  },
-                                      "event":  [
-                                                    {
-                                                        "listen":  "test",
-                                                        "script":  {
-                                                                       "type":  "text/javascript",
-                                                                       "exec":  [
-                                                                                    "if (pm.response.code === 201) {",
-                                                                                    "  const data = pm.response.json();",
-                                                                                    "  if (data.id) pm.collectionVariables.set(\u0027candidatureId\u0027, data.id);",
-                                                                                    "}"
-                                                                                ]
-                                                                   }
-                                                    }
-                                                ]
-                                  },
-                                  {
-                                      "name":  "Mes candidatures (?tudiant)",
-                                      "request":  {
-                                                      "method":  "GET",
-                                                      "header":  [
-                                                                     {
-                                                                         "key":  "Authorization",
-                                                                         "value":  "Bearer {{token}}"
-                                                                     }
-                                                                 ],
-                                                      "url":  "{{baseUrl}}/api/etudiant/candidatures"
-                                                  }
-                                  },
-                                  {
-                                      "name":  "Candidatures re?ues (entreprise)",
-                                      "request":  {
-                                                      "method":  "GET",
-                                                      "header":  [
-                                                                     {
-                                                                         "key":  "Authorization",
-                                                                         "value":  "Bearer {{token}}"
-                                                                     }
-                                                                 ],
-                                                      "url":  {
-                                                                  "raw":  "{{baseUrl}}/api/entreprise/candidatures",
-                                                                  "host":  [
-                                                                               "{{baseUrl}}"
-                                                                           ],
-                                                                  "path":  [
-                                                                               "api",
-                                                                               "entreprise",
-                                                                               "candidatures"
-                                                                           ],
-                                                                  "query":  [
-                                                                                {
-                                                                                    "key":  "offreId",
-                                                                                    "value":  "{{offreId}}",
-                                                                                    "disabled":  true
-                                                                                }
-                                                                            ]
-                                                              }
-                                                  }
-                                  },
-                                  {
-                                      "name":  "Accepter une candidature (entreprise propri?taire)",
-                                      "request":  {
-                                                      "method":  "PUT",
-                                                      "header":  [
-                                                                     {
-                                                                         "key":  "Authorization",
-                                                                         "value":  "Bearer {{token}}"
-                                                                     }
-                                                                 ],
-                                                      "url":  "{{baseUrl}}/api/candidatures/{{candidatureId}}/accepter"
-                                                  }
-                                  },
-                                  {
-                                      "name":  "Refuser une candidature (entreprise propri?taire)",
-                                      "request":  {
-                                                      "method":  "PUT",
-                                                      "header":  [
-                                                                     {
-                                                                         "key":  "Authorization",
-                                                                         "value":  "Bearer {{token}}"
-                                                                     }
-                                                                 ],
-                                                      "url":  "{{baseUrl}}/api/candidatures/{{candidatureId}}/refuser"
-                                                  }
-                                  }
-                              ]
-                 },
-                 {
-                     "name":  "Offres",
-                     "item":  [
-                                  {
-                                      "name":  "Lister les offres",
-                                      "request":  {
-                                                      "method":  "GET",
-                                                      "header":  [
-                                                                     {
-                                                                         "key":  "Authorization",
-                                                                         "value":  "Bearer {{token}}"
-                                                                     }
-                                                                 ],
-                                                      "url":  "{{baseUrl}}/api/offres"
-                                                  }
-                                  },
-                                  {
-                                      "name":  "Rechercher les offres",
-                                      "request":  {
-                                                      "method":  "GET",
-                                                      "header":  [
-                                                                     {
-                                                                         "key":  "Authorization",
-                                                                         "value":  "Bearer {{token}}"
-                                                                     }
-                                                                 ],
-                                                      "url":  "{{baseUrl}}/api/offres?keyword=Java\u0026secteur=Informatique"
-                                                  }
-                                  },
-                                  {
-                                      "name":  "Détail d’une offre",
-                                      "request":  {
-                                                      "method":  "GET",
-                                                      "header":  [
-                                                                     {
-                                                                         "key":  "Authorization",
-                                                                         "value":  "Bearer {{token}}"
-                                                                     }
-                                                                 ],
-                                                      "url":  "{{baseUrl}}/api/offres/{{offreId}}"
-                                                  }
-                                  },
-                                  {
-                                      "name":  "Créer une offre",
-                                      "request":  {
-                                                      "method":  "POST",
-                                                      "header":  [
-                                                                     {
-                                                                         "key":  "Authorization",
-                                                                         "value":  "Bearer {{token}}"
-                                                                     },
-                                                                     {
-                                                                         "key":  "Content-Type",
-                                                                         "value":  "application/json"
-                                                                     }
-                                                                 ],
-                                                      "url":  "{{baseUrl}}/api/offres",
-                                                      "body":  {
-                                                                   "mode":  "raw",
-                                                                   "raw":  "{\n  \"titre\": \"Stage développeur Java\",\n  \"description\": \"Participation au développement d’une application web.\",\n  \"duree\": 6,\n  \"secteur\": \"Informatique\",\n  \"dateLimite\": \"2099-12-31\"\n}"
-                                                               }
-                                                  }
-                                  },
-                                  {
-                                      "name":  "Modifier une offre",
-                                      "request":  {
-                                                      "method":  "PUT",
-                                                      "header":  [
-                                                                     {
-                                                                         "key":  "Authorization",
-                                                                         "value":  "Bearer {{token}}"
-                                                                     },
-                                                                     {
-                                                                         "key":  "Content-Type",
-                                                                         "value":  "application/json"
-                                                                     }
-                                                                 ],
-                                                      "url":  "{{baseUrl}}/api/offres/{{offreId}}",
-                                                      "body":  {
-                                                                   "mode":  "raw",
-                                                                   "raw":  "{\n  \"titre\": \"Stage développeur Java confirmé\",\n  \"description\": \"Contribution aux services de l’application web.\",\n  \"duree\": 6,\n  \"secteur\": \"Informatique\",\n  \"dateLimite\": \"2099-12-31\"\n}"
-                                                               }
-                                                  }
-                                  },
-                                  {
-                                      "name":  "Supprimer une offre",
-                                      "request":  {
-                                                      "method":  "DELETE",
-                                                      "header":  [
-                                                                     {
-                                                                         "key":  "Authorization",
-                                                                         "value":  "Bearer {{token}}"
-                                                                     }
-                                                                 ],
-                                                      "url":  "{{baseUrl}}/api/offres/{{offreId}}"
-                                                  },
-                                      "event":  [
-                                                    {
-                                                        "listen":  "test",
-                                                        "script":  {
-                                                                       "type":  "text/javascript",
-                                                                       "exec":  [
-                                                                                    "pm.test(\"Une offre avec candidatures ne peut pas être supprimée\", function () {",
-                                                                                    "  pm.response.to.have.status(409);",
-                                                                                    "  const body = pm.response.json();",
-                                                                                    "  pm.expect(body.status).to.eql(409);",
-                                                                                    "  pm.expect(body.message).to.eql(\"Cette offre a des candidatures : clôturez-la plutôt que de la supprimer\");",
-                                                                                    "});"
-                                                                                ]
-                                                                   }
-                                                    }
-                                                ]
-                                  },
-                                  {
-                                      "name":  "Mes offres et nombre de candidatures",
-                                      "request":  {
-                                                      "method":  "GET",
-                                                      "header":  [
-                                                                     {
-                                                                         "key":  "Authorization",
-                                                                         "value":  "Bearer {{token}}"
-                                                                     }
-                                                                 ],
-                                                      "url":  "{{baseUrl}}/api/entreprise/offres"
-                                                  }
-                                  },
-                                  {
-                                      "name":  "Clôturer une offre (entreprise propriétaire)",
-                                      "request":  {
-                                                      "method":  "PATCH",
-                                                      "header":  [
-                                                                     {
-                                                                         "key":  "Authorization",
-                                                                         "value":  "Bearer {{token}}"
-                                                                     }
-                                                                 ],
-                                                      "url":  "{{baseUrl}}/api/entreprise/offres/{{offreId}}/cloturer"
-                                                  },
-                                      "event":  [
-                                                    {
-                                                        "listen":  "test",
-                                                        "script":  {
-                                                                       "type":  "text/javascript",
-                                                                       "exec":  [
-                                                                                    "pm.test(\"Statut ferme\", function () {",
-                                                                                    "  pm.response.to.have.status(200);",
-                                                                                    "  const offre = pm.response.json();",
-                                                                                    "  pm.expect(offre.statut).to.eql(\"FERMEE\");",
-                                                                                    "  pm.expect(offre).to.have.property(\"visible\");",
-                                                                                    "});"
-                                                                                ]
-                                                                   }
-                                                    }
-                                                ]
-                                  },
-                                  {
-                                      "name":  "Catalogue R1 : vérifier les offres ouvertes et visibles",
-                                      "request":  {
-                                                      "method":  "GET",
-                                                      "header":  [
-                                                                     {
-                                                                         "key":  "Authorization",
-                                                                         "value":  "Bearer {{token}}"
-                                                                     }
-                                                                 ],
-                                                      "url":  "{{baseUrl}}/api/offres"
-                                                  },
-                                      "event":  [
-                                                    {
-                                                        "listen":  "test",
-                                                        "script":  {
-                                                                       "type":  "text/javascript",
-                                                                       "exec":  [
-                                                                                    "pm.test(\"Toutes les offres du catalogue sont ouvertes et visibles\", function () {",
-                                                                                    "  pm.response.to.have.status(200);",
-                                                                                    "  pm.response.json().forEach(function (offre) {",
-                                                                                    "    pm.expect(offre.statut).to.eql(\"OUVERTE\");",
-                                                                                    "    pm.expect(offre.visible).to.eql(true);",
-                                                                                    "  });",
-                                                                                    "});"
-                                                                                ]
-                                                                   }
-                                                    }
-                                                ]
-                                  },
-                                  {
-                                      "name":  "Postuler offre fermée (attendu 400)",
-                                      "request":  {
-                                                      "method":  "POST",
-                                                      "header":  [
-                                                                     {
-                                                                         "key":  "Authorization",
-                                                                         "value":  "Bearer {{token}}"
-                                                                     }
-                                                                 ],
-                                                      "body":  {
-                                                                   "mode":  "formdata",
-                                                                   "formdata":  [
-                                                                                    {
-                                                                                        "key":  "cv",
-                                                                                        "type":  "file",
-                                                                                        "src":  ""
-                                                                                    },
-                                                                                    {
-                                                                                        "key":  "diplome",
-                                                                                        "value":  "Licence Informatique",
-                                                                                        "type":  "text"
-                                                                                    }
-                                                                                ]
-                                                               },
-                                                      "url":  "{{baseUrl}}/api/offres/{{offreId}}/candidatures"
-                                                  },
-                                      "event":  [
-                                                    {
-                                                        "listen":  "test",
-                                                        "script":  {
-                                                                       "type":  "text/javascript",
-                                                                       "exec":  [
-                                                                                    "pm.test(\"Une offre fermée refuse une candidature\", function () {",
-                                                                                    "  pm.response.to.have.status(400);",
-                                                                                    "  pm.expect(pm.response.json().message).to.eql(\"Cette offre n\u0027accepte plus de candidatures\");",
-                                                                                    "});"
-                                                                                ]
-                                                                   }
-                                                    }
-                                                ]
-                                  }
-                              ]
-                 },
-                 {
-                     "name":  "Admin",
-                     "item":  [
-                                  {
-                                      "name":  "Lister les ?tudiants (admin)",
-                                      "request":  {
-                                                      "method":  "GET",
-                                                      "header":  [
-                                                                     {
-                                                                         "key":  "Authorization",
-                                                                         "value":  "Bearer {{token}}"
-                                                                     }
-                                                                 ],
-                                                      "url":  "{{baseUrl}}/api/admin/etudiants"
-                                                  }
-                                  },
-                                  {
-                                      "name":  "Lister les entreprises (admin)",
-                                      "request":  {
-                                                      "method":  "GET",
-                                                      "header":  [
-                                                                     {
-                                                                         "key":  "Authorization",
-                                                                         "value":  "Bearer {{token}}"
-                                                                     }
-                                                                 ],
-                                                      "url":  "{{baseUrl}}/api/admin/entreprises"
-                                                  }
-                                  },
-                                  {
-                                      "name":  "Bloquer un utilisateur (admin)",
-                                      "request":  {
-                                                      "method":  "PUT",
-                                                      "header":  [
-                                                                     {
-                                                                         "key":  "Authorization",
-                                                                         "value":  "Bearer {{token}}"
-                                                                     }
-                                                                 ],
-                                                      "url":  "{{baseUrl}}/api/admin/utilisateurs/{{userId}}/bloquer"
-                                                  }
-                                  },
-                                  {
-                                      "name":  "D?bloquer un utilisateur (admin)",
-                                      "request":  {
-                                                      "method":  "PUT",
-                                                      "header":  [
-                                                                     {
-                                                                         "key":  "Authorization",
-                                                                         "value":  "Bearer {{token}}"
-                                                                     }
-                                                                 ],
-                                                      "url":  "{{baseUrl}}/api/admin/utilisateurs/{{userId}}/debloquer"
-                                                  }
-                                  },
-                                  {
-                                      "name":  "Supprimer un utilisateur (admin)",
-                                      "request":  {
-                                                      "method":  "DELETE",
-                                                      "header":  [
-                                                                     {
-                                                                         "key":  "Authorization",
-                                                                         "value":  "Bearer {{token}}"
-                                                                     }
-                                                                 ],
-                                                      "url":  "{{baseUrl}}/api/admin/utilisateurs/{{userId}}"
-                                                  }
-                                  },
-                                  {
-                                      "name":  "Lister toutes les offres (admin R1)",
-                                      "request":  {
-                                                      "method":  "GET",
-                                                      "header":  [
-                                                                     {
-                                                                         "key":  "Authorization",
-                                                                         "value":  "Bearer {{token}}"
-                                                                     }
-                                                                 ],
-                                                      "url":  "{{baseUrl}}/api/admin/offres"
-                                                  },
-                                      "event":  [
-                                                    {
-                                                        "listen":  "test",
-                                                        "script":  {
-                                                                       "type":  "text/javascript",
-                                                                       "exec":  [
-                                                                                    "pm.test(\"La liste admin contient le contrat résumé attendu\", function () {",
-                                                                                    "  pm.response.to.have.status(200);",
-                                                                                    "  pm.response.json().forEach(function (offre) {",
-                                                                                    "    [\"id\", \"titre\", \"secteur\", \"duree\", \"dateLimite\", \"statut\", \"visible\", \"nomEntreprise\", \"nombreCandidatures\"].forEach(function (key) {",
-                                                                                    "      pm.expect(offre).to.have.property(key);",
-                                                                                    "    });",
-                                                                                    "  });",
-                                                                                    "});"
-                                                                                ]
-                                                                   }
-                                                    }
-                                                ]
-                                  },
-                                  {
-                                      "name":  "Basculer la visibilité d\u0027une offre (admin R1)",
-                                      "request":  {
-                                                      "method":  "PATCH",
-                                                      "header":  [
-                                                                     {
-                                                                         "key":  "Authorization",
-                                                                         "value":  "Bearer {{token}}"
-                                                                     }
-                                                                 ],
-                                                      "url":  "{{baseUrl}}/api/admin/offres/{{offreId}}/visibilite"
-                                                  },
-                                      "event":  [
-                                                    {
-                                                        "listen":  "test",
-                                                        "script":  {
-                                                                       "type":  "text/javascript",
-                                                                       "exec":  [
-                                                                                    "pm.test(\"La visibilité est basculée\", function () {",
-                                                                                    "  pm.response.to.have.status(200);",
-                                                                                    "  const offre = pm.response.json();",
-                                                                                    "  pm.expect(offre).to.have.property(\"visible\");",
-                                                                                    "  pm.expect(offre).to.have.property(\"nombreCandidatures\");",
-                                                                                    "});"
-                                                                                ]
-                                                                   }
-                                                    }
-                                                ]
-                                  }
-                              ]
-                 },
-                 {
-                     "name":  "CV et profil étudiant",
-                     "item":  [
-                                  {
-                                      "name":  "Télécharger le CV d’une candidature",
-                                      "request":  {
-                                                      "method":  "GET",
-                                                      "header":  [
-                                                                     {
-                                                                         "key":  "Authorization",
-                                                                         "value":  "Bearer {{token}}"
-                                                                     }
-                                                                 ],
-                                                      "url":  "{{baseUrl}}/api/candidatures/{{candidatureId}}/cv"
-                                                  }
-                                  },
-                                  {
-                                      "name":  "Consulter mon profil étudiant",
-                                      "request":  {
-                                                      "method":  "GET",
-                                                      "header":  [
-                                                                     {
-                                                                         "key":  "Authorization",
-                                                                         "value":  "Bearer {{token}}"
-                                                                     }
-                                                                 ],
-                                                      "url":  "{{baseUrl}}/api/etudiant/profil"
-                                                  }
-                                  },
-                                  {
-                                      "name":  "Modifier mon profil étudiant",
-                                      "request":  {
-                                                      "method":  "PUT",
-                                                      "header":  [
-                                                                     {
-                                                                         "key":  "Content-Type",
-                                                                         "value":  "application/json"
-                                                                     },
-                                                                     {
-                                                                         "key":  "Authorization",
-                                                                         "value":  "Bearer {{token}}"
-                                                                     }
-                                                                 ],
-                                                      "body":  {
-                                                                   "mode":  "raw",
-                                                                   "raw":  "{\n  \"nom\": \"Dupont\",\n  \"prenom\": \"Camille\",\n  \"telephone\": \"0600000000\",\n  \"filiere\": \"Informatique\",\n  \"niveau\": \"Master 1\"\n}"
-                                                               },
-                                                      "url":  "{{baseUrl}}/api/etudiant/profil"
-                                                  }
-                                  }
-                              ]
-                 }
-             ]
+  "info": {
+    "name": "StageFlow API",
+    "description": "Requ?tes disponibles du backend StageFlow : authentification, candidatures et administration.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "r10Stage",
+      "value": ""
+    },
+    {
+      "key": "r10TokenAdmin",
+      "value": ""
+    },
+    {
+      "key": "r10TokenEtudiant",
+      "value": ""
+    },
+    {
+      "key": "r10TokenEntreprise",
+      "value": ""
+    },
+    {
+      "key": "r10Empreinte",
+      "value": ""
+    },
+    {
+      "key": "r9StageA",
+      "value": ""
+    },
+    {
+      "key": "r9StageB",
+      "value": ""
+    },
+    {
+      "key": "r9TokenAdmin",
+      "value": ""
+    },
+    {
+      "key": "r9TokenEtudiantA",
+      "value": ""
+    },
+    {
+      "key": "r9TokenEtudiantB",
+      "value": ""
+    },
+    {
+      "key": "r9TokenEntreprise",
+      "value": ""
+    },
+    {
+      "key": "r8TokenAdmin",
+      "value": ""
+    },
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:8080"
+    },
+    {
+      "key": "token",
+      "value": ""
+    },
+    {
+      "key": "studentEmail",
+      "value": "etudiant.test@stageflow.com"
+    },
+    {
+      "key": "studentPassword",
+      "value": "Etudiant123!"
+    },
+    {
+      "key": "companyEmail",
+      "value": "entreprise.test@stageflow.com"
+    },
+    {
+      "key": "companyPassword",
+      "value": "Entreprise123!"
+    },
+    {
+      "key": "adminEmail",
+      "value": "admin@stageflow.com"
+    },
+    {
+      "key": "adminPassword",
+      "value": "Admin123!"
+    },
+    {
+      "key": "offreId",
+      "value": "1"
+    },
+    {
+      "key": "candidatureId",
+      "value": ""
+    },
+    {
+      "key": "userId",
+      "value": ""
+    },
+    {
+      "key": "r7StageId",
+      "value": ""
+    },
+    {
+      "key": "r7AutreStageId",
+      "value": ""
+    },
+    {
+      "key": "r7StageNonConfirmeId",
+      "value": ""
+    },
+    {
+      "key": "r7OffreId",
+      "value": ""
+    },
+    {
+      "key": "r7TokenEntreprise",
+      "value": ""
+    },
+    {
+      "key": "r7TokenEntrepriseTierce",
+      "value": ""
+    },
+    {
+      "key": "r7TokenEtudiant",
+      "value": ""
+    },
+    {
+      "key": "r7TokenAdmin",
+      "value": ""
+    }
+  ],
+  "item": [
+    {
+      "name": "Auth",
+      "item": [
+        {
+          "name": "Inscription \u00e9tudiant",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{studentEmail}}\",\n  \"motDePasse\": \"{{studentPassword}}\",\n  \"nom\": \"Test\",\n  \"prenom\": \"Etudiant\",\n  \"telephone\": \"0600000000\",\n  \"filiere\": \"Informatique\",\n  \"niveau\": \"Master 1\"\n}"
+            },
+            "url": "{{baseUrl}}/api/auth/register/etudiant"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.response.code === 200 || pm.response.code === 201) {",
+                  "  const data = pm.response.json();",
+                  "  if (data.token) pm.collectionVariables.set('token', data.token);",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Inscription entreprise",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{companyEmail}}\",\n  \"motDePasse\": \"{{companyPassword}}\",\n  \"nomEntreprise\": \"Entreprise Test\",\n  \"secteur\": \"Informatique\",\n  \"nomDirigeant\": \"Dirigeant Test\",\n  \"adresse\": \"Paris\",\n  \"siteWeb\": \"https://example.com\"\n}"
+            },
+            "url": "{{baseUrl}}/api/auth/register/entreprise"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.response.code === 200 || pm.response.code === 201) {",
+                  "  const data = pm.response.json();",
+                  "  if (data.token) pm.collectionVariables.set('token', data.token);",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Connexion \u00e9tudiant",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{studentEmail}}\",\n  \"motDePasse\": \"{{studentPassword}}\"\n}"
+            },
+            "url": "{{baseUrl}}/api/auth/login"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.response.code === 200) {",
+                  "  const data = pm.response.json();",
+                  "  if (data.token) pm.collectionVariables.set('token', data.token);",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Connexion entreprise",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{companyEmail}}\",\n  \"motDePasse\": \"{{companyPassword}}\"\n}"
+            },
+            "url": "{{baseUrl}}/api/auth/login"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.response.code === 200) {",
+                  "  const data = pm.response.json();",
+                  "  if (data.token) pm.collectionVariables.set('token', data.token);",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Connexion administrateur (compte seed\u00e9)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{adminEmail}}\",\n  \"motDePasse\": \"{{adminPassword}}\"\n}"
+            },
+            "url": "{{baseUrl}}/api/auth/login"
+          }
+        },
+        {
+          "name": "D\u00e9poser une candidature (\u00e9tudiant, R3)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "cv",
+                  "type": "file",
+                  "src": ""
+                },
+                {
+                  "key": "diplome",
+                  "value": "Licence Informatique",
+                  "type": "text"
+                },
+                {
+                  "key": "motivation",
+                  "value": "Je souhaite approfondir mes comp\u00e9tences Java pendant ce stage.",
+                  "type": "text"
+                },
+                {
+                  "key": "nom",
+                  "value": "Dupont",
+                  "type": "text"
+                },
+                {
+                  "key": "prenom",
+                  "value": "Camille",
+                  "type": "text"
+                },
+                {
+                  "key": "cne",
+                  "value": "EX12345678",
+                  "type": "text"
+                },
+                {
+                  "key": "cni",
+                  "value": "AB123456",
+                  "type": "text"
+                },
+                {
+                  "key": "diplomes",
+                  "value": "Licence Informatique",
+                  "type": "text"
+                },
+                {
+                  "key": "province",
+                  "value": "Rabat",
+                  "type": "text"
+                },
+                {
+                  "key": "ville",
+                  "value": "Rabat",
+                  "type": "text"
+                },
+                {
+                  "key": "dateNaissance",
+                  "value": "2002-03-04",
+                  "type": "text"
+                },
+                {
+                  "key": "lieuNaissance",
+                  "value": "Agadir",
+                  "type": "text"
+                }
+              ]
+            },
+            "url": "{{baseUrl}}/api/offres/{{offreId}}/candidatures",
+            "description": "Utiliser un JWT ETUDIANT, s\u00e9lectionner un CV local valide et choisir une offre disponible. Les valeurs d'identit\u00e9 sont fictives et doivent \u00eatre uniques. Omettre les champs d'identit\u00e9 d\u00e9j\u00e0 pr\u00e9sents dans le profil si aucune modification n'est souhait\u00e9e."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.response.code === 201) {",
+                  "  const data = pm.response.json();",
+                  "  if (data.id) pm.collectionVariables.set('candidatureId', data.id);",
+                  "}",
+                  "pm.test('Candidature cr\u00e9\u00e9e avec la motivation R3', function () {",
+                  "  pm.response.to.have.status(201);",
+                  "  const data = pm.response.json();",
+                  "  pm.expect(data.statut).to.eql('EN_ATTENTE');",
+                  "  pm.expect(data.motivation).to.eql('Je souhaite approfondir mes comp\u00e9tences Java pendant ce stage.');",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Mes candidatures (?tudiant)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/etudiant/candidatures"
+          }
+        },
+        {
+          "name": "Candidatures re?ues (entreprise)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/entreprise/candidatures",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "entreprise",
+                "candidatures"
+              ],
+              "query": [
+                {
+                  "key": "offreId",
+                  "value": "{{offreId}}",
+                  "disabled": true
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Accepter une candidature (entreprise propri?taire)",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/candidatures/{{candidatureId}}/accepter"
+          }
+        },
+        {
+          "name": "Refuser une candidature (entreprise propri?taire)",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/candidatures/{{candidatureId}}/refuser"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Offres",
+      "item": [
+        {
+          "name": "Lister les offres",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/offres"
+          }
+        },
+        {
+          "name": "Rechercher les offres",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/offres?keyword=Java&secteur=Informatique"
+          }
+        },
+        {
+          "name": "D\u00e9tail d\u2019une offre",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/offres/{{offreId}}"
+          }
+        },
+        {
+          "name": "Cr\u00e9er une offre",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/offres",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"titre\": \"Stage d\u00e9veloppeur Java\",\n  \"description\": \"Participation au d\u00e9veloppement d\u2019une application web.\",\n  \"duree\": 6,\n  \"secteur\": \"Informatique\",\n  \"dateLimite\": \"2099-12-31\",\n  \"places\": 3,\n  \"lieu\": \"Casablanca\",\n  \"competences\": \"Java, SQL\",\n  \"dateDebut\": \"2027-01-01\",\n  \"dateFin\": \"2027-06-30\"\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Offre cr\u00e9\u00e9e : r\u00e9ponse R2\", function () {",
+                  "  pm.response.to.have.status(201);",
+                  "  const offre = pm.response.json();",
+                  "  [\"places\", \"lieu\", \"competences\", \"dateDebut\", \"dateFin\"].forEach(function (key) {",
+                  "    pm.expect(offre).to.have.property(key);",
+                  "  });",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Modifier une offre",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/offres/{{offreId}}",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"titre\": \"Stage d\u00e9veloppeur Java confirm\u00e9\",\n  \"description\": \"Contribution aux services de l\u2019application web.\",\n  \"duree\": 6,\n  \"secteur\": \"Informatique\",\n  \"dateLimite\": \"2099-12-31\",\n  \"places\": 2,\n  \"lieu\": \"Rabat\",\n  \"competences\": \"Java, Spring\",\n  \"dateDebut\": \"2027-01-01\",\n  \"dateFin\": \"2027-06-30\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Supprimer une offre",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/offres/{{offreId}}"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Une offre avec candidatures ne peut pas \u00eatre supprim\u00e9e\", function () {",
+                  "  pm.response.to.have.status(409);",
+                  "  const body = pm.response.json();",
+                  "  pm.expect(body.status).to.eql(409);",
+                  "  pm.expect(body.message).to.eql(\"Cette offre a des candidatures : cl\u00f4turez-la plut\u00f4t que de la supprimer\");",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Mes offres et nombre de candidatures",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/entreprise/offres"
+          }
+        },
+        {
+          "name": "Cl\u00f4turer une offre (entreprise propri\u00e9taire)",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/entreprise/offres/{{offreId}}/cloturer"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Statut ferme\", function () {",
+                  "  pm.response.to.have.status(200);",
+                  "  const offre = pm.response.json();",
+                  "  pm.expect(offre.statut).to.eql(\"FERMEE\");",
+                  "  pm.expect(offre).to.have.property(\"visible\");",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Catalogue R1 : v\u00e9rifier les offres ouvertes et visibles",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/offres"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Toutes les offres du catalogue sont ouvertes et visibles\", function () {",
+                  "  pm.response.to.have.status(200);",
+                  "  pm.response.json().forEach(function (offre) {",
+                  "    pm.expect(offre.statut).to.eql(\"OUVERTE\");",
+                  "    pm.expect(offre.visible).to.eql(true);",
+                  "  });",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Postuler offre ferm\u00e9e (attendu 400)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "cv",
+                  "type": "file",
+                  "src": ""
+                },
+                {
+                  "key": "diplome",
+                  "value": "Licence Informatique",
+                  "type": "text"
+                }
+              ]
+            },
+            "url": "{{baseUrl}}/api/offres/{{offreId}}/candidatures"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Une offre ferm\u00e9e refuse une candidature\", function () {",
+                  "  pm.response.to.have.status(400);",
+                  "  pm.expect(pm.response.json().message).to.eql(\"Cette offre n'accepte plus de candidatures\");",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Cr\u00e9er offre avec dates de stage incoh\u00e9rentes (attendu 400)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/offres",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"titre\":\"Stage dates invalides\",\"description\":\"V\u00e9rification de coh\u00e9rence des dates\",\"duree\":6,\"secteur\":\"Informatique\",\"dateLimite\":\"2099-12-31\",\"places\":1,\"dateDebut\":\"2027-06-30\",\"dateFin\":\"2027-01-01\"}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Date de fin ant\u00e9rieure refus\u00e9e\", function () {",
+                  "  pm.response.to.have.status(400);",
+                  "  pm.expect(pm.response.json().message).to.include(\"date de fin du stage\");",
+                  "});"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Admin",
+      "item": [
+        {
+          "name": "Lister les ?tudiants (admin)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/admin/etudiants"
+          }
+        },
+        {
+          "name": "Lister les entreprises (admin)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/admin/entreprises"
+          }
+        },
+        {
+          "name": "Bloquer un utilisateur (admin)",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/admin/utilisateurs/{{userId}}/bloquer"
+          }
+        },
+        {
+          "name": "D?bloquer un utilisateur (admin)",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/admin/utilisateurs/{{userId}}/debloquer"
+          }
+        },
+        {
+          "name": "Supprimer un utilisateur (admin)",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/admin/utilisateurs/{{userId}}"
+          }
+        },
+        {
+          "name": "Lister toutes les offres (admin R1)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/admin/offres"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"La liste admin contient le contrat r\u00e9sum\u00e9 attendu\", function () {",
+                  "  pm.response.to.have.status(200);",
+                  "  pm.response.json().forEach(function (offre) {",
+                  "    [\"id\", \"titre\", \"secteur\", \"duree\", \"dateLimite\", \"statut\", \"visible\", \"nomEntreprise\", \"nombreCandidatures\", \"places\", \"lieu\", \"competences\", \"dateDebut\", \"dateFin\"].forEach(function (key) {",
+                  "      pm.expect(offre).to.have.property(key);",
+                  "    });",
+                  "  });",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Basculer la visibilit\u00e9 d'une offre (admin R1)",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/admin/offres/{{offreId}}/visibilite"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"La visibilit\u00e9 est bascul\u00e9e\", function () {",
+                  "  pm.response.to.have.status(200);",
+                  "  const offre = pm.response.json();",
+                  "  pm.expect(offre).to.have.property(\"visible\");",
+                  "  pm.expect(offre).to.have.property(\"nombreCandidatures\");",
+                  "});"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "CV et profil \u00e9tudiant",
+      "item": [
+        {
+          "name": "T\u00e9l\u00e9charger le CV d\u2019une candidature",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/candidatures/{{candidatureId}}/cv"
+          }
+        },
+        {
+          "name": "Consulter mon profil \u00e9tudiant",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/etudiant/profil"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Le profil expose les champs R3 m\u00eame sans identit\u00e9 renseign\u00e9e', function () {",
+                  "  pm.response.to.have.status(200);",
+                  "  const profil = pm.response.json();",
+                  "  ['cne', 'cni', 'diplomes', 'province', 'ville', 'dateNaissance', 'lieuNaissance'].forEach(function (champ) {",
+                  "    pm.expect(profil).to.have.property(champ);",
+                  "  });",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Modifier mon profil \u00e9tudiant (R3)",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nom\": \"Dupont\",\n  \"prenom\": \"Camille\",\n  \"telephone\": \"0600000000\",\n  \"filiere\": \"Informatique\",\n  \"niveau\": \"Master 1\",\n  \"cne\": \" ex12345678 \",\n  \"cni\": \" ab123456 \",\n  \"diplomes\": \"Licence informatique\",\n  \"province\": \"Rabat\",\n  \"ville\": \"Rabat\",\n  \"dateNaissance\": \"2002-03-04\",\n  \"lieuNaissance\": \"Agadir\"\n}"
+            },
+            "url": "{{baseUrl}}/api/etudiant/profil",
+            "description": "Les valeurs d'identit\u00e9 sont fictives et doivent \u00eatre uniques. Relancer avec le m\u00eame compte pour v\u00e9rifier la conservation de ses propres identifiants."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Identit\u00e9 enregistr\u00e9e et normalis\u00e9e', function () {",
+                  "  pm.response.to.have.status(200);",
+                  "  const profil = pm.response.json();",
+                  "  pm.expect(profil.cne).to.eql('EX12345678');",
+                  "  pm.expect(profil.cni).to.eql('AB123456');",
+                  "  pm.expect(profil.dateNaissance).to.eql('2002-03-04');",
+                  "});"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "R4 \u2014 CV priv\u00e9 du profil \u00e9tudiant",
+      "description": "Utiliser un compte \u00e9tudiant de test nouvellement inscrit pour d\u00e9marrer sans CV. Les requ\u00eates de d\u00e9p\u00f4t exigent la s\u00e9lection manuelle d\u2019un fichier de test. Pour le dernier sc\u00e9nario, utiliser le jeton d\u2019une entreprise de test.",
+      "item": [
+        {
+          "name": "Consulter un profil sans CV",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/etudiant/profil",
+            "description": "\u00c0 lancer avec un compte \u00e9tudiant sans CV de profil."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Consulter un profil sans CV\", function () {",
+                  "  pm.response.to.have.status(200);",
+                  "  pm.expect(pm.response.json().aCvProfil).to.eql(false);",
+                  "  pm.expect(pm.response.json().cvProfilNomOriginal).to.eql(null);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "D\u00e9poser le premier CV",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/etudiant/profil/cv",
+            "description": "S\u00e9lectionner un PDF, DOC ou DOCX valide, jusqu\u2019\u00e0 5 Mo. Pour tester le t\u00e9l\u00e9chargement, conserver le nom du fichier.",
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "cv",
+                  "type": "file",
+                  "src": ""
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"D\u00e9poser le premier CV\", function () {",
+                  "  pm.response.to.have.status(200);",
+                  "  pm.expect(pm.response.json().aCvProfil).to.eql(true);",
+                  "  pm.expect(pm.response.json().cvProfilNomOriginal).to.be.a('string').and.not.be.empty;",
+                  "  pm.expect(pm.response.json()).not.to.have.property('cvProfilFichier');",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Consulter un profil avec CV",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/etudiant/profil",
+            "description": "\u00c0 lancer apr\u00e8s un premier d\u00e9p\u00f4t r\u00e9ussi."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Consulter un profil avec CV\", function () {",
+                  "  pm.response.to.have.status(200);",
+                  "  pm.expect(pm.response.json().aCvProfil).to.eql(true);",
+                  "  pm.expect(pm.response.json().cvProfilNomOriginal).to.be.a('string').and.not.be.empty;",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "T\u00e9l\u00e9charger le CV du profil",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/etudiant/profil/cv",
+            "description": "Utiliser le JWT du m\u00eame \u00e9tudiant. Postman peut enregistrer le corps binaire."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"T\u00e9l\u00e9charger le CV du profil\", function () {",
+                  "  pm.response.to.have.status(200);",
+                  "  pm.expect(pm.response.headers.get('Content-Disposition')).to.include('attachment');",
+                  "  pm.expect(pm.response.headers.get('Content-Type')).to.match(/^(application\\/pdf|application\\/msword|application\\/vnd\\.openxmlformats-officedocument\\.wordprocessingml\\.document)/);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Remplacer le CV du profil",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/etudiant/profil/cv",
+            "description": "S\u00e9lectionner un deuxi\u00e8me CV valide avec un nom diff\u00e9rent. Le fichier t\u00e9l\u00e9charg\u00e9 ensuite doit correspondre au nouveau.",
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "cv",
+                  "type": "file",
+                  "src": ""
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Remplacer le CV du profil\", function () {",
+                  "  pm.response.to.have.status(200);",
+                  "  pm.expect(pm.response.json().aCvProfil).to.eql(true);",
+                  "  pm.expect(pm.response.json().cvProfilNomOriginal).to.be.a('string').and.not.be.empty;",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Refuser un fichier invalide",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/etudiant/profil/cv",
+            "description": "S\u00e9lectionner un petit fichier TXT. Le CV d\u00e9pos\u00e9 pr\u00e9c\u00e9demment doit rester disponible.",
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "cv",
+                  "type": "file",
+                  "src": ""
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Refuser un fichier invalide\", function () {",
+                  "  pm.response.to.have.status(400);",
+                  "  pm.expect(pm.response.json().fieldErrors.cv).to.be.a('string');",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Refuser un t\u00e9l\u00e9chargement sans authentification",
+          "request": {
+            "method": "GET",
+            "auth": {
+              "type": "noauth"
+            },
+            "url": "{{baseUrl}}/api/etudiant/profil/cv",
+            "description": "Cette requ\u00eate envoie volontairement aucun jeton."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Refuser un t\u00e9l\u00e9chargement sans authentification\", function () {",
+                  "  pm.response.to.have.status(401);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Refuser le r\u00f4le entreprise",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/etudiant/profil/cv",
+            "description": "Se connecter comme entreprise de test avant de lancer cette requ\u00eate et remplacer le jeton courant."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Refuser le r\u00f4le entreprise\", function () {",
+                  "  pm.response.to.have.status(403);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "R5 - CV par candidature et telechargement",
+      "description": "Preparer un etudiant actif, une offre ouverte et une identite R3 complete. Utiliser une nouvelle offre pour chaque depot. Pour les telechargements, utiliser un jeton de titulaire autorise. Selectionner le fichier dans Postman lorsque la partie file a un src vide.",
+      "item": [
+        {
+          "name": "Depot avec CV profil sans partie cv",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/offres/{{offreId}}/candidatures",
+            "description": "Profil avec CV disponible et identite complete. Aucun champ cv envoye.",
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "motivation",
+                  "type": "text",
+                  "value": "Je souhaite approfondir mes competences en developpement logiciel."
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Creation avec CV profil\", () => pm.response.to.have.status(201));",
+                  "const body = pm.response.json();",
+                  "pm.expect(body.sourceCv).to.eql(\"PROFIL\");",
+                  "pm.expect(body.aCv).to.eql(true);",
+                  "pm.collectionVariables.set(\"candidatureId\", body.id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Depot avec CV specifique prioritaire",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/offres/{{offreId}}/candidatures",
+            "description": "Utiliser un autre offreId. Le fichier ne remplace pas le CV profil.",
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "cv",
+                  "type": "file",
+                  "src": ""
+                },
+                {
+                  "key": "motivation",
+                  "type": "text",
+                  "value": "Je souhaite approfondir mes competences en developpement logiciel."
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Creation avec CV specifique\", () => pm.response.to.have.status(201));",
+                  "pm.expect(pm.response.json().sourceCv).to.eql(\"CANDIDATURE\");"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Refus sans aucune source de CV",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/offres/{{offreId}}/candidatures",
+            "description": "Etudiant sans CV profil, offre non encore postulee.",
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "motivation",
+                  "type": "text",
+                  "value": "Je souhaite approfondir mes competences en developpement logiciel."
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"CV exige sans source\", () => pm.response.to.have.status(400));",
+                  "pm.expect(pm.response.json().fieldErrors).to.have.property(\"cv\");"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Refus CV specifique invalide malgre profil",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/offres/{{offreId}}/candidatures",
+            "description": "Profil avec CV valide, offre distincte, selectionner un fichier invalide.",
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "cv",
+                  "type": "file",
+                  "src": ""
+                },
+                {
+                  "key": "motivation",
+                  "type": "text",
+                  "value": "Je souhaite approfondir mes competences en developpement logiciel."
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Le fichier invalide est refuse\", () => pm.response.to.have.status(400));",
+                  "pm.expect(pm.response.json().fieldErrors).to.have.property(\"cv\");"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Telecharger le CV de candidature",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/candidatures/{{candidatureId}}/cv",
+            "description": "Binaire; token etudiant titulaire, entreprise proprietaire ou admin."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Telechargement autorise\", () => pm.response.to.have.status(200));",
+                  "pm.expect(pm.response.headers.get(\"Cache-Control\")).to.include(\"no-store\");"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Remplacer le CV profil apres candidature",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/etudiant/profil/cv",
+            "description": "Avec jeton etudiant, selectionner un autre CV. Une candidature PROFIL suit le CV courant; une candidature CANDIDATURE garde son fichier.",
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "cv",
+                  "type": "file",
+                  "src": ""
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"CV profil remplace\", () => pm.response.to.have.status(200));",
+                  "pm.expect(pm.response.json().aCvProfil).to.eql(true);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Refus entreprise non proprietaire",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/candidatures/{{candidatureId}}/cv",
+            "description": "Utiliser un jeton entreprise distincte."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Entreprise tierce refusee\", () => pm.response.to.have.status(403));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Refus sans authentification",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/candidatures/{{candidatureId}}/cv",
+            "description": "Retirer Authorization avant execution."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Authentification exigee\", () => pm.response.to.have.status(401));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "R6 - Cycle de stage et capacite",
+      "description": "Utiliser les variables candidatureId, offreId et token du role concerne. Les requetes mutantes modifient les donnees de test.",
+      "item": [
+        {
+          "name": "Accepter candidature - entreprise proprietaire",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/candidatures/{{candidatureId}}/accepter",
+            "description": "Attend 200 si le statut est EN_ATTENTE, l offre ouverte et une place disponible."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Acceptation ou erreur m?tier\", () => pm.expect([200,409]).to.include(pm.response.code));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Refuser candidature - entreprise proprietaire",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/candidatures/{{candidatureId}}/refuser",
+            "description": "Attend 200 si la candidature est EN_ATTENTE, meme si l offre est fermee."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Refus\", () => pm.expect([200,409]).to.include(pm.response.code));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Verifier capacite atteinte",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/candidatures/{{candidatureId}}/accepter",
+            "description": "Configurer une offre sans place restante; attend 409."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Capacit? atteinte\", () => pm.response.to.have.status(409));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Reduire les places sous le nombre attribue",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/offres/{{offreId}}",
+            "description": "Le nombre demande doit etre inferieur a placesAttribuees; attend 409 et fieldErrors.places.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"titre\": \"Stage R6\",\n  \"description\": \"Mise ? jour de test\",\n  \"duree\": 6,\n  \"secteur\": \"Informatique\",\n  \"dateLimite\": \"2099-12-31\",\n  \"places\": 1\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"R?duction refus?e\", () => pm.response.to.have.status(409));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Lister candidatures admin acceptees",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/admin/candidatures?statut=ACCEPTEE",
+            "description": "Token ADMIN requis."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Liste admin\", () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Confirmer un stage - admin",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/admin/candidatures/{{candidatureId}}/confirmer",
+            "description": "Depuis R9, une convention officielle valide est obligatoire pour confirmer une candidature ACCEPTEE."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Confirmation\", () => pm.expect([200,409]).to.include(pm.response.code));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Confirmer une seconde fois",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/admin/candidatures/{{candidatureId}}/confirmer",
+            "description": "Apres une confirmation reussie, repeter cette requete doit retourner 409."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Double confirmation interdite\", () => pm.response.to.have.status(409));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Stages en cours - etudiant",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/etudiant/candidatures?statut=EN_COURS",
+            "description": "Token ETUDIANT requis; seuls les dossiers de cet etudiant sont renvoyes."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Stages ?tudiant\", () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Stages en cours - entreprise",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/entreprise/candidatures?offreId={{offreId}}&statut=EN_COURS",
+            "description": "Token ENTREPRISE requis; l offre doit appartenir a cette entreprise."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Stages entreprise\", () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Filtre statut invalide",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/admin/candidatures?statut=INCONNU",
+            "description": "Token ADMIN requis; attend 400."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Filtre invalide\", () => pm.response.to.have.status(400));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Acces refuse - entreprise tierce",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/candidatures/{{candidatureId}}/accepter",
+            "description": "Utiliser le token d une autre entreprise; attend 403."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Propri?t? v?rifi?e\", () => pm.response.to.have.status(403));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "R7 - Évaluation et fin de stage",
+      "description": "Créer deux dossiers EN_COURS distincts avec R6, un dossier ACCEPTEE et des comptes de test. Renseigner les identifiants et les JWT de test. Exécuter les validations et le refus tiers avant la fin du dossier principal, puis le doublon et les consultations.",
+      "item": [
+        {
+          "name": "Lister les stagiaires en cours de l’entreprise",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{r7TokenEntreprise}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/entreprise/candidatures?statut=EN_COURS"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Stages à évaluer\", () => { const dossiers = pm.response.json(); dossiers.forEach(d => { pm.expect(d.statut).to.eql('EN_COURS'); pm.expect(d.evaluation).to.eql(null); }); const ids = dossiers.map(d => String(d.id)); for (const cle of ['r7StageId', 'r7AutreStageId']) pm.expect(ids).to.include(String(pm.variables.get(cle))); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Refuser une note décimale",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{r7TokenEntreprise}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"note\": 15.5\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": "{{baseUrl}}/api/entreprise/candidatures/{{r7StageId}}/terminer",
+            "description": "Dossier EN_COURS de l’entreprise."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 400\", () => pm.response.to.have.status(400));",
+                  "pm.test(\"Erreur de champ\", () => { pm.expect(pm.response.json().fieldErrors.note).to.be.a(\"string\"); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Refuser un commentaire trop long",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{r7TokenEntreprise}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"note\": 17,\n  \"commentaire\": \"{{r7CommentaireTropLong}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": "{{baseUrl}}/api/entreprise/candidatures/{{r7StageId}}/terminer",
+            "description": "Génère un commentaire de 5 001 caractères."
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.variables.set(\"r7CommentaireTropLong\", \"a\".repeat(5001));"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 400\", () => pm.response.to.have.status(400));",
+                  "pm.test(\"Erreur de champ\", () => { pm.expect(pm.response.json().fieldErrors.commentaire).to.be.a(\"string\"); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Refuser un stage non confirmé",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{r7TokenEntreprise}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"note\": 17\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": "{{baseUrl}}/api/entreprise/candidatures/{{r7StageNonConfirmeId}}/terminer",
+            "description": "Dossier ACCEPTEE appartenant à l’entreprise."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 409\", () => pm.response.to.have.status(409));",
+                  "pm.test(\"Statut incompatible\", () => { pm.expect(pm.response.json().message).to.eql(\"Seul un stage en cours peut être évalué.\"); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Refuser une entreprise tierce",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{r7TokenEntrepriseTierce}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"note\": 17\n} ",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": "{{baseUrl}}/api/entreprise/candidatures/{{r7StageId}}/terminer",
+            "description": "Le jeton correspond à une autre entreprise active."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 403\", () => pm.response.to.have.status(403));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Terminer avec note et commentaire",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{r7TokenEntreprise}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"note\": 17,\n  \"commentaire\": \"Très bonne implication.\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": "{{baseUrl}}/api/entreprise/candidatures/{{r7StageId}}/terminer",
+            "description": "Dossier principal EN_COURS de l’entreprise."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Dossier terminé et note enregistrée\", () => { const dossier = pm.response.json(); pm.expect(dossier.statut).to.eql(\"TERMINEE\"); pm.expect(dossier.evaluation.note).to.eql(17); pm.expect(dossier.dateFinReelle).to.match(/^\\d{4}-\\d{2}-\\d{2}$/); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Terminer sans commentaire",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{r7TokenEntreprise}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"note\": 17\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": "{{baseUrl}}/api/entreprise/candidatures/{{r7AutreStageId}}/terminer",
+            "description": "Utiliser un autre dossier EN_COURS."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Dossier terminé et note enregistrée\", () => { const dossier = pm.response.json(); pm.expect(dossier.statut).to.eql(\"TERMINEE\"); pm.expect(dossier.evaluation.note).to.eql(17); pm.expect(dossier.dateFinReelle).to.match(/^\\d{4}-\\d{2}-\\d{2}$/); });",
+                  "pm.test(\"Commentaire absent\", () => { pm.expect(pm.response.json().evaluation.commentaire).to.eql(null); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Refuser une double évaluation",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{r7TokenEntreprise}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"note\": 10\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": "{{baseUrl}}/api/entreprise/candidatures/{{r7StageId}}/terminer",
+            "description": "Relancer après la réussite de l’évaluation principale."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 409\", () => pm.response.to.have.status(409));",
+                  "pm.test(\"Évaluation définitive\", () => { pm.expect(pm.response.json().message).to.eql(\"Ce stage a déjà été évalué.\"); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Consulter l’évaluation côté étudiant",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{r7TokenEtudiant}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/etudiant/candidatures",
+            "description": "Un JWT de l’étudiant du dossier principal."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Évaluation du dossier attendue\", () => { const dossier = pm.response.json().find(item => String(item.id) === pm.variables.get(\"r7StageId\")); pm.expect(dossier).to.exist; pm.expect(dossier.evaluation.note).to.eql(17); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Consulter l’évaluation côté entreprise",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{r7TokenEntreprise}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/entreprise/candidatures?offreId={{r7OffreId}}&statut=TERMINEE",
+            "description": "Renseigner l’offre du dossier principal."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Évaluation du dossier attendue\", () => { const dossier = pm.response.json().find(item => String(item.id) === pm.variables.get(\"r7StageId\")); pm.expect(dossier).to.exist; pm.expect(dossier.evaluation.note).to.eql(17); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Consulter l’évaluation côté administrateur",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{r7TokenAdmin}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/admin/candidatures?statut=TERMINEE",
+            "description": "Utiliser un JWT administrateur actif."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Évaluation du dossier attendue\", () => { const dossier = pm.response.json().find(item => String(item.id) === pm.variables.get(\"r7StageId\")); pm.expect(dossier).to.exist; pm.expect(dossier.evaluation.note).to.eql(17); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Consulter l’historique des stages terminés",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{r7TokenEtudiant}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/etudiant/candidatures?statut=TERMINEE",
+            "description": "Le filtre renvoie uniquement les anciens stages de l’étudiant connecté."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Évaluation du dossier attendue\", () => { const dossier = pm.response.json().find(item => String(item.id) === pm.variables.get(\"r7StageId\")); pm.expect(dossier).to.exist; pm.expect(dossier.evaluation.note).to.eql(17); });",
+                  "pm.test(\"Historique filtré\", () => { pm.expect(pm.response.json().every(dossier => dossier.statut === \"TERMINEE\")).to.be.true; });"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "R8 - Administration des utilisateurs",
+      "description": "Sur une instance de test uniquement. Renseigner r8TokenAdmin dans l’environnement local et lancer le dossier complet dans le Runner. Deux comptes fictifs sont créés puis supprimés. Les identifiants et jetons temporaires restent locaux à cette exécution.",
+      "item": [
+        {
+          "name": "Valider le JWT administrateur et la liste",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{r8TokenAdmin}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/admin/utilisateurs"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Données minimales\", () => pm.response.json().forEach(u => pm.expect(u).to.have.all.keys('id','nom','prenom','nomEntreprise','email','role','actif','telephone')));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Refuser une liste anonyme",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/admin/utilisateurs"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 401\", () => pm.response.to.have.status(401));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Créer le compte étudiant jetable",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/auth/register/etudiant",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"r8-{{r8Suffixe}}@example.test\",\n  \"motDePasse\": \"Fictif-{{r8Suffixe}}!\",\n  \"nom\": \"Test\",\n  \"prenom\": \"R8\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.variables.set('r8Suffixe', pm.variables.replaceIn('{{$guid}}'));",
+                  "pm.variables.set('r8Id', 'absent');"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "if (pm.response.code === 200) {",
+                  "    const u = pm.response.json();",
+                  "    pm.variables.set('r8Id', u.id);",
+                  "    pm.variables.set('r8Ancien', u.token);",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Refuser la liste à un étudiant",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{r8Ancien}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/admin/utilisateurs"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 403\", () => pm.response.to.have.status(403));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Rechercher le compte créé",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{r8TokenAdmin}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/admin/utilisateurs?recherche={{r8Suffixe}}"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Un résultat\", () => pm.expect(pm.response.json()).to.have.length(1));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Adresse invalide",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{r8TokenAdmin}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/admin/utilisateurs/{{r8Id}}",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"invalide\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 400\", () => pm.response.to.have.status(400));",
+                  "pm.test(\"Erreur du champ\", () => pm.expect(pm.response.json().fieldErrors.email).to.be.a('string'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Mot de passe trop court",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{r8TokenAdmin}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/admin/utilisateurs/{{r8Id}}",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"nouveau-r8-{{r8Suffixe}}@example.test\",\n  \"motDePasse\": \"abc\",\n  \"confirmationMotDePasse\": \"abc\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 400\", () => pm.response.to.have.status(400));",
+                  "pm.test(\"Erreur du champ\", () => pm.expect(pm.response.json().fieldErrors.motDePasse).to.be.a('string'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Confirmation manquante",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{r8TokenAdmin}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/admin/utilisateurs/{{r8Id}}",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"nouveau-r8-{{r8Suffixe}}@example.test\",\n  \"motDePasse\": \"Modifie-{{r8Suffixe}}!\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 400\", () => pm.response.to.have.status(400));",
+                  "pm.test(\"Erreur du champ\", () => pm.expect(pm.response.json().fieldErrors.confirmationMotDePasse).to.be.a('string'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Confirmation différente",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{r8TokenAdmin}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/admin/utilisateurs/{{r8Id}}",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"nouveau-r8-{{r8Suffixe}}@example.test\",\n  \"motDePasse\": \"Modifie-{{r8Suffixe}}!\",\n  \"confirmationMotDePasse\": \"Fictif-{{r8Suffixe}}!\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 400\", () => pm.response.to.have.status(400));",
+                  "pm.test(\"Erreur du champ\", () => pm.expect(pm.response.json().fieldErrors.confirmationMotDePasse).to.be.a('string'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Refuser le rôle injecté",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{r8TokenAdmin}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/admin/utilisateurs/{{r8Id}}",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"nouveau-r8-{{r8Suffixe}}@example.test\",\n  \"role\": \"ADMIN\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 400\", () => pm.response.to.have.status(400));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Modifier seulement l’adresse",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{r8TokenAdmin}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/admin/utilisateurs/{{r8Id}}",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"nouveau-r8-{{r8Suffixe}}@example.test\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Rejeter le JWT initial",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{r8Ancien}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/etudiant/profil"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 401\", () => pm.response.to.have.status(401));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Connexion avec le mot de passe conservé",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/auth/login",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"nouveau-r8-{{r8Suffixe}}@example.test\",\n  \"motDePasse\": \"Fictif-{{r8Suffixe}}!\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "pm.variables.set('r8Intermediaire', pm.response.json().token);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Modifier le mot de passe",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{r8TokenAdmin}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/admin/utilisateurs/{{r8Id}}",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"nouveau-r8-{{r8Suffixe}}@example.test\",\n  \"motDePasse\": \"Modifie-{{r8Suffixe}}!\",\n  \"confirmationMotDePasse\": \"Modifie-{{r8Suffixe}}!\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Rejeter le JWT intermédiaire",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{r8Intermediaire}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/etudiant/profil"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 401\", () => pm.response.to.have.status(401));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Refuser l’ancien mot de passe",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/auth/login",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"nouveau-r8-{{r8Suffixe}}@example.test\",\n  \"motDePasse\": \"Fictif-{{r8Suffixe}}!\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 401\", () => pm.response.to.have.status(401));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Bloquer",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{r8TokenAdmin}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/admin/utilisateurs/{{r8Id}}/bloquer"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Refuser la connexion pendant le blocage",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/auth/login",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"nouveau-r8-{{r8Suffixe}}@example.test\",\n  \"motDePasse\": \"Modifie-{{r8Suffixe}}!\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 401\", () => pm.response.to.have.status(401));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Débloquer",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{r8TokenAdmin}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/admin/utilisateurs/{{r8Id}}/debloquer"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Vérifier les nouveaux identifiants",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/auth/login",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"nouveau-r8-{{r8Suffixe}}@example.test\",\n  \"motDePasse\": \"Modifie-{{r8Suffixe}}!\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Créer une entreprise jetable",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/auth/register/entreprise",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"r8-{{r8Suffixe}}@example.test\",\n  \"motDePasse\": \"Fictif-{{r8Suffixe}}!\",\n  \"nomEntreprise\": \"Exemple R8\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.variables.set('r8Societe','absent');"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "if (pm.response.code === 200) pm.variables.set('r8Societe',pm.response.json().id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Conflit étudiant et entreprise",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{r8TokenAdmin}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/admin/utilisateurs/{{r8Id}}",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"r8-{{r8Suffixe}}@example.test\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 409\", () => pm.response.to.have.status(409));",
+                  "pm.test(\"Conflit e-mail\", () => pm.expect(pm.response.json().fieldErrors.email).to.be.a('string'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Modifier l’entreprise",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{r8TokenAdmin}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/admin/utilisateurs/{{r8Societe}}",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"entreprise-r8-{{r8Suffixe}}@example.test\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Supprimer le compte jetable entreprise",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{r8TokenAdmin}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/admin/utilisateurs/{{r8Societe}}"
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (!pm.variables.get('r8Suffixe') || !Number.isInteger(pm.variables.get('r8Societe'))) pm.execution.skipRequest();"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 204\", () => pm.response.to.have.status(204));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Supprimer le compte jetable étudiant",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{r8TokenAdmin}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/admin/utilisateurs/{{r8Id}}"
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (!pm.variables.get('r8Suffixe') || !Number.isInteger(pm.variables.get('r8Id'))) pm.execution.skipRequest();"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 204\", () => pm.response.to.have.status(204));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "R9 - Convention officielle de stage",
+      "description": "Instance de test uniquement. Deux candidatures ACCEPTEE de deux étudiants chez la même entreprise. Renseigner les JWT et les deux identifiants r9StageA/B. Choisir les fichiers locaux dans les POST (deux PDF distincts et un faux PDF). Comparer les fichiers téléchargés aux originaux. Pour tester le 409 sans PDF, essayer la confirmation avant le premier dépôt sur une base de test vierge.",
+      "item": [
+        {
+          "name": "État actuel",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/admin/convention-document",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{r9TokenAdmin}}"
+              }
+            ]
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"État sans chemin de stockage\", () => pm.expect(pm.response.json()).to.have.all.keys('disponible','id','nomOriginal','taille','dateDepot'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "État interdit sans JWT",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/admin/convention-document",
+            "header": []
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 401\", () => pm.response.to.have.status(401));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "État interdit à un étudiant",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/admin/convention-document",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{r9TokenEtudiantA}}"
+              }
+            ]
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 403\", () => pm.response.to.have.status(403));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Dépôt interdit à une entreprise",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/api/admin/convention-document",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{r9TokenEntreprise}}"
+              }
+            ],
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "fichier",
+                  "type": "file",
+                  "src": null
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 403\", () => pm.response.to.have.status(403));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Refuser le téléchargement avant confirmation",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/candidatures/{{r9StageA}}/convention",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{r9TokenEtudiantA}}"
+              }
+            ]
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 404\", () => pm.response.to.have.status(404));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Refuser un faux PDF à sélectionner",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/api/admin/convention-document",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{r9TokenAdmin}}"
+              }
+            ],
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "fichier",
+                  "type": "file",
+                  "src": null
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 400\", () => pm.response.to.have.status(400));",
+                  "pm.test(\"Erreur fichier\", () => pm.expect(pm.response.json().fieldErrors.fichier).to.be.a('string'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Sélectionner et déposer la convention A",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/api/admin/convention-document",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{r9TokenAdmin}}"
+              }
+            ],
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "fichier",
+                  "type": "file",
+                  "src": null
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Document disponible\", () => pm.expect(pm.response.json().disponible).to.eql(true));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Télécharger la version courante A",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/admin/convention-document/telecharger",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{r9TokenAdmin}}"
+              }
+            ]
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"PDF privé\", () => {pm.expect(pm.response.headers.get('Content-Type')).to.include('application/pdf'); pm.expect(pm.response.headers.get('Cache-Control')).to.include('no-store'); pm.expect(pm.response.headers.get('Content-Disposition')).to.include('attachment');});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Confirmer le dossier A",
+          "request": {
+            "method": "PUT",
+            "url": "{{baseUrl}}/api/admin/candidatures/{{r9StageA}}/confirmer",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{r9TokenAdmin}}"
+              }
+            ]
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Stage confirmé avec convention\", () => {const c=pm.response.json(); pm.expect(c.statut).to.eql('EN_COURS'); pm.expect(c.conventionAssociee).to.eql(true);});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Convention A pour EtudiantA",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/candidatures/{{r9StageA}}/convention",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{r9TokenEtudiantA}}"
+              }
+            ]
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"PDF privé\", () => {pm.expect(pm.response.headers.get('Content-Type')).to.include('application/pdf'); pm.expect(pm.response.headers.get('Cache-Control')).to.include('no-store'); pm.expect(pm.response.headers.get('Content-Disposition')).to.include('attachment');});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Convention A pour Entreprise",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/candidatures/{{r9StageA}}/convention",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{r9TokenEntreprise}}"
+              }
+            ]
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"PDF privé\", () => {pm.expect(pm.response.headers.get('Content-Type')).to.include('application/pdf'); pm.expect(pm.response.headers.get('Cache-Control')).to.include('no-store'); pm.expect(pm.response.headers.get('Content-Disposition')).to.include('attachment');});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Sélectionner et déposer la convention B",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/api/admin/convention-document",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{r9TokenAdmin}}"
+              }
+            ],
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "fichier",
+                  "type": "file",
+                  "src": null
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Document disponible\", () => pm.expect(pm.response.json().disponible).to.eql(true));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Télécharger la version courante B",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/admin/convention-document/telecharger",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{r9TokenAdmin}}"
+              }
+            ]
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"PDF privé\", () => {pm.expect(pm.response.headers.get('Content-Type')).to.include('application/pdf'); pm.expect(pm.response.headers.get('Cache-Control')).to.include('no-store'); pm.expect(pm.response.headers.get('Content-Disposition')).to.include('attachment');});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Confirmer le dossier B",
+          "request": {
+            "method": "PUT",
+            "url": "{{baseUrl}}/api/admin/candidatures/{{r9StageB}}/confirmer",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{r9TokenAdmin}}"
+              }
+            ]
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Stage confirmé avec convention\", () => {const c=pm.response.json(); pm.expect(c.statut).to.eql('EN_COURS'); pm.expect(c.conventionAssociee).to.eql(true);});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Convention B pour EtudiantB",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/candidatures/{{r9StageB}}/convention",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{r9TokenEtudiantB}}"
+              }
+            ]
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"PDF privé\", () => {pm.expect(pm.response.headers.get('Content-Type')).to.include('application/pdf'); pm.expect(pm.response.headers.get('Cache-Control')).to.include('no-store'); pm.expect(pm.response.headers.get('Content-Disposition')).to.include('attachment');});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Convention B pour Entreprise",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/candidatures/{{r9StageB}}/convention",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{r9TokenEntreprise}}"
+              }
+            ]
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"PDF privé\", () => {pm.expect(pm.response.headers.get('Content-Type')).to.include('application/pdf'); pm.expect(pm.response.headers.get('Cache-Control')).to.include('no-store'); pm.expect(pm.response.headers.get('Content-Disposition')).to.include('attachment');});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Vérifier que le stage A conserve le PDF A après remplacement",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/candidatures/{{r9StageA}}/convention",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{r9TokenEtudiantA}}"
+              }
+            ]
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"PDF privé\", () => {pm.expect(pm.response.headers.get('Content-Type')).to.include('application/pdf'); pm.expect(pm.response.headers.get('Cache-Control')).to.include('no-store'); pm.expect(pm.response.headers.get('Content-Disposition')).to.include('attachment');});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Refuser la lecture du dossier A par B",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/candidatures/{{r9StageA}}/convention",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{r9TokenEtudiantB}}"
+              }
+            ]
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 403\", () => pm.response.to.have.status(403));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Refuser la confirmation répétée",
+          "request": {
+            "method": "PUT",
+            "url": "{{baseUrl}}/api/admin/candidatures/{{r9StageA}}/confirmer",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{r9TokenAdmin}}"
+              }
+            ]
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 409\", () => pm.response.to.have.status(409));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "R10 - Envoi de convention et relance",
+      "description": "Instance jetable en mode SMTP LOCAL exclusivement. Renseigner r10Stage (candidature ACCEPTEE) et les jetons des 3 comptes liés dans un environnement privé. Sélectionner deux PDF distincts. Exécuter manuellement, capture locale arrêtée puis rétablie avant relance. Attendre la fin du traitement avant chaque contrôle terminal. Comparer aussi la pièce reçue à A. En LOG, utiliser seulement le dépôt, la confirmation et le suivi.",
+      "item": [
+        {
+          "name": "Déposer A sur l’instance de test",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/api/admin/convention-document",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{r10TokenAdmin}}"
+              }
+            ],
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "fichier",
+                  "type": "file",
+                  "src": null
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Confirmer avec capture SMTP locale indisponible",
+          "request": {
+            "method": "PUT",
+            "url": "{{baseUrl}}/api/admin/candidatures/{{r10Stage}}/confirmer",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{r10TokenAdmin}}"
+              }
+            ]
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Demande enregistrée\", () => { const c=pm.response.json(); pm.expect(c.statutEnvoiConvention).to.eql(\"EN_ATTENTE\"); pm.expect(c.conventionAssociee).to.eql(true); pm.expect(c.dateEnvoiConvention).to.eql(null); });",
+                  "pm.test(\"Premier envoi\", () => pm.expect(pm.response.json().nombreTentativesConvention).to.eql(0));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Actualiser le suivi",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/admin/candidatures",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{r10TokenAdmin}}"
+              }
+            ]
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "const c = pm.response.json().find(d => String(d.id) === String(pm.variables.get('r10Stage')));",
+                  "pm.test(\"Dossier suivi\", () => { pm.expect(c).to.have.property(\"statutEnvoiConvention\"); pm.expect(c.nombreTentativesConvention).to.be.a(\"number\"); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Vérifier l’échec après traitement",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/admin/candidatures?statut=EN_COURS",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{r10TokenAdmin}}"
+              }
+            ]
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "const c = pm.response.json().find(d => String(d.id) === String(pm.variables.get('r10Stage')));",
+                  "pm.test(\"Dossier suivi\", () => { pm.expect(c).to.have.property(\"statutEnvoiConvention\"); pm.expect(c.nombreTentativesConvention).to.be.a(\"number\"); });",
+                  "pm.test(\"Échec\", () => {pm.expect(c.statutEnvoiConvention).to.eql(\"ECHEC\"); pm.expect(c.erreurEnvoiConvention).to.be.a(\"string\");});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Mémoriser le SHA-256 du PDF A malgré l’échec",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/candidatures/{{r10Stage}}/convention",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{r10TokenEtudiant}}"
+              }
+            ]
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "const cryptoJS = require('crypto-js');",
+                  "const empreinte = cryptoJS.SHA256(cryptoJS.lib.WordArray.create(new Uint8Array(pm.response.stream))).toString();",
+                  "if (pm.response.code === 200) pm.collectionVariables.set(\"r10Empreinte\",empreinte);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Déposer B sur l’instance de test",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/api/admin/convention-document",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{r10TokenAdmin}}"
+              }
+            ],
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "fichier",
+                  "type": "file",
+                  "src": null
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Refuser la relance Etudiant",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/api/admin/conventions/{{r10Stage}}/relancer",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{r10TokenEtudiant}}"
+              }
+            ]
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 403\", () => pm.response.to.have.status(403));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Refuser la relance Entreprise",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/api/admin/conventions/{{r10Stage}}/relancer",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{r10TokenEntreprise}}"
+              }
+            ]
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 403\", () => pm.response.to.have.status(403));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Relancer après rétablissement de la capture locale",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/api/admin/conventions/{{r10Stage}}/relancer",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{r10TokenAdmin}}"
+              }
+            ]
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 202\", () => pm.response.to.have.status(202));",
+                  "pm.test(\"Demande enregistrée\", () => { const c=pm.response.json(); pm.expect(c.statutEnvoiConvention).to.eql(\"EN_ATTENTE\"); pm.expect(c.conventionAssociee).to.eql(true); pm.expect(c.dateEnvoiConvention).to.eql(null); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Refuser la double relance",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/api/admin/conventions/{{r10Stage}}/relancer",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{r10TokenAdmin}}"
+              }
+            ]
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 409\", () => pm.response.to.have.status(409));",
+                  "pm.test(\"Conflit\", () => pm.expect(pm.response.json().error).to.eql(\"Conflit\"));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Vérifier l’acceptation SMTP après traitement",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/admin/candidatures",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{r10TokenAdmin}}"
+              }
+            ]
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "const c = pm.response.json().find(d => String(d.id) === String(pm.variables.get('r10Stage')));",
+                  "pm.test(\"Dossier suivi\", () => { pm.expect(c).to.have.property(\"statutEnvoiConvention\"); pm.expect(c.nombreTentativesConvention).to.be.a(\"number\"); });",
+                  "pm.test(\"Accepté\", () => {pm.expect(c.statutEnvoiConvention).to.eql(\"ENVOYE\"); pm.expect(c.dateEnvoiConvention).to.be.a(\"string\"); pm.expect(c.envoiSimule).to.eql(false);});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Comparer le PDF historique après remplacement",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/candidatures/{{r10Stage}}/convention",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{r10TokenEntreprise}}"
+              }
+            ]
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "const cryptoJS = require('crypto-js');",
+                  "const empreinte = cryptoJS.SHA256(cryptoJS.lib.WordArray.create(new Uint8Array(pm.response.stream))).toString();",
+                  "pm.test(\"A inchangé\", () => pm.expect(empreinte).to.eql(pm.collectionVariables.get(\"r10Empreinte\")));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
 }

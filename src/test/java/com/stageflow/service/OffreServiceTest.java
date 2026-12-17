@@ -14,11 +14,14 @@ import com.stageflow.entity.Etudiant;
 import com.stageflow.entity.Offre;
 import com.stageflow.entity.Role;
 import com.stageflow.entity.StatutOffre;
+import jakarta.persistence.EntityManager;
+import com.stageflow.dto.OffreRequest;
 import com.stageflow.repository.CandidatureRepository;
 import com.stageflow.repository.OffreRepository;
 import com.stageflow.repository.UtilisateurRepository;
 import java.util.List;
 import java.util.Optional;
+import java.time.LocalDate;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -37,6 +40,8 @@ class OffreServiceTest {
     private UtilisateurRepository utilisateurRepository;
     @Mock
     private CandidatureRepository candidatureRepository;
+    @Mock
+    private EntityManager entityManager;
     @InjectMocks
     private OffreService offreService;
 
@@ -59,9 +64,11 @@ class OffreServiceTest {
 
     @Test
     void closesOfferOwnedByCompany() {
-        when(offreRepository.findByIdWithEntreprise(20L)).thenReturn(Optional.of(offre));
+        when(offreRepository.findByIdForUpdate(20L)).thenReturn(Optional.of(offre));
         when(utilisateurRepository.findByEmail(entreprise.getEmail())).thenReturn(Optional.of(entreprise));
         when(offreRepository.save(offre)).thenReturn(offre);
+        when(candidatureRepository.countByOffreIdAndStatutIn(org.mockito.ArgumentMatchers.eq(20L),
+                org.mockito.ArgumentMatchers.anyList())).thenReturn(0L);
 
         var response = offreService.cloturer(20L, entreprise.getEmail());
 
@@ -114,7 +121,8 @@ class OffreServiceTest {
         when(utilisateurRepository.findByEmail(admin.getEmail())).thenReturn(Optional.of(admin));
         when(offreRepository.findByIdWithEntreprise(20L)).thenReturn(Optional.of(offre));
         when(offreRepository.save(offre)).thenReturn(offre);
-        when(candidatureRepository.countByOffreId(20L)).thenReturn(0L);
+        when(candidatureRepository.statistiquesParOffre(org.mockito.ArgumentMatchers.anyList(),
+                org.mockito.ArgumentMatchers.anyList())).thenReturn(List.of());
 
         var response = offreService.basculerVisibilite(20L, admin.getEmail());
 
@@ -125,7 +133,7 @@ class OffreServiceTest {
     @Test
     void closedOfferCannotBeClosedTwice() {
         offre.setStatut(StatutOffre.FERMEE);
-        when(offreRepository.findByIdWithEntreprise(20L)).thenReturn(Optional.of(offre));
+        when(offreRepository.findByIdForUpdate(20L)).thenReturn(Optional.of(offre));
         when(utilisateurRepository.findByEmail(entreprise.getEmail())).thenReturn(Optional.of(entreprise));
 
         ResponseStatusException exception = assertThrows(ResponseStatusException.class,
@@ -133,6 +141,66 @@ class OffreServiceTest {
 
         assertEquals(HttpStatus.CONFLICT, exception.getStatusCode());
         verify(offreRepository, never()).save(offre);
+    }
+
+    @Test
+    void newOfferStageDetailsUseOnePlaceByDefault() {
+        Offre nouvelle = new Offre();
+
+        offreService.appliquerDetailsStage(nouvelle, request(null, null, null, null, null), true);
+
+        assertEquals(1, nouvelle.getPlacesEffectives());
+        assertEquals(null, nouvelle.getDateDebut());
+        assertEquals(null, nouvelle.getDateFin());
+    }
+
+    @Test
+    void partialEndDateUpdateIsCheckedAgainstStoredStartDate() {
+        offre.setDateDebut(LocalDate.of(2027, 1, 10));
+        offre.setDateFin(LocalDate.of(2027, 2, 10));
+
+        offreService.appliquerDetailsStage(
+                offre, request(null, null, null, null, LocalDate.of(2027, 1, 20)), false);
+
+        assertEquals(LocalDate.of(2027, 1, 10), offre.getDateDebut());
+        assertEquals(LocalDate.of(2027, 1, 20), offre.getDateFin());
+    }
+
+    @Test
+    void rejectsPartialStageDateUpdateBeforeStoredStartDate() {
+        offre.setDateDebut(LocalDate.of(2027, 1, 10));
+        offre.setDateFin(LocalDate.of(2027, 2, 10));
+
+        ResponseStatusException exception = assertThrows(ResponseStatusException.class,
+                () -> offreService.appliquerDetailsStage(
+                        offre, request(null, null, null, null, LocalDate.of(2027, 1, 9)), false));
+
+        assertEquals(HttpStatus.BAD_REQUEST, exception.getStatusCode());
+        assertEquals("La date de fin du stage doit être égale ou postérieure à sa date de début.",
+                exception.getReason());
+        assertEquals(LocalDate.of(2027, 2, 10), offre.getDateFin());
+    }
+
+    @Test
+    void appliesPlacesLocationSkillsAndStageDates() {
+        offreService.appliquerDetailsStage(offre,
+                request(3, " Casablanca ", " Java, SQL ",
+                        LocalDate.of(2027, 1, 10), LocalDate.of(2027, 2, 10)), true);
+
+        assertEquals(3, offre.getPlacesEffectives());
+        assertEquals("Casablanca", offre.getLieu());
+        assertEquals("Java, SQL", offre.getCompetences());
+        assertEquals(LocalDate.of(2027, 1, 10), offre.getDateDebut());
+        assertEquals(LocalDate.of(2027, 2, 10), offre.getDateFin());
+    }
+
+    @Test
+    void rejectsPlaceCountBelowOne() {
+        ResponseStatusException exception = assertThrows(ResponseStatusException.class,
+                () -> offreService.appliquerDetailsStage(offre, request(0, null, null, null, null), true));
+
+        assertEquals(HttpStatus.BAD_REQUEST, exception.getStatusCode());
+        assertEquals("Le nombre de places doit être au moins égal à 1.", exception.getReason());
     }
 
     private Offre offre(StatutOffre statut, Boolean visible) {
@@ -145,5 +213,11 @@ class OffreServiceTest {
         candidate.setVisible(visible);
         candidate.setEntreprise(entreprise);
         return candidate;
+    }
+
+    private OffreRequest request(Integer places, String lieu, String competences,
+                                 LocalDate dateDebut, LocalDate dateFin) {
+        return new OffreRequest("Titre", "Description", 3, "Informatique", LocalDate.of(2099, 12, 31),
+                places, lieu, competences, dateDebut, dateFin);
     }
 }

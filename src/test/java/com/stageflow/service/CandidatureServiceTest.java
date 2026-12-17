@@ -13,6 +13,8 @@ import com.stageflow.entity.Etudiant;
 import com.stageflow.entity.Offre;
 import com.stageflow.entity.StatutCandidature;
 import com.stageflow.entity.StatutOffre;
+import jakarta.persistence.EntityManager;
+import com.stageflow.dto.IdentiteEtudiantRequest;
 import com.stageflow.repository.CandidatureRepository;
 import com.stageflow.repository.OffreRepository;
 import com.stageflow.repository.UtilisateurRepository;
@@ -32,6 +34,9 @@ import org.springframework.web.server.ResponseStatusException;
 
 @ExtendWith(MockitoExtension.class)
 class CandidatureServiceTest {
+    private static final IdentiteEtudiantRequest IDENTITE_VIDE =
+            new IdentiteEtudiantRequest(null, null, null, null, null, null, null, null, null);
+
     @Mock
     private CandidatureRepository candidatureRepository;
     @Mock
@@ -40,6 +45,10 @@ class CandidatureServiceTest {
     private UtilisateurRepository utilisateurRepository;
     @Mock
     private CvStorageService cvStorageService;
+    @Mock
+    private EtudiantProfilService etudiantProfilService;
+    @Mock
+    private EntityManager entityManager;
     @InjectMocks
     private CandidatureService candidatureService;
 
@@ -66,44 +75,44 @@ class CandidatureServiceTest {
 
     @Test
     void refuseDuplicateApplicationWith409() {
-        when(utilisateurRepository.findByEmail(etudiant.getEmail())).thenReturn(Optional.of(etudiant));
+        when(etudiantProfilService.etudiantPourModification(etudiant.getEmail())).thenReturn(etudiant);
         when(offreRepository.findByIdWithEntreprise(offre.getId())).thenReturn(Optional.of(offre));
         when(candidatureRepository.existsByEtudiantIdAndOffreId(etudiant.getId(), offre.getId())).thenReturn(true);
 
         ResponseStatusException exception = assertThrows(ResponseStatusException.class,
-                () -> candidatureService.postuler(offre.getId(), etudiant.getEmail(), null, null));
+                () -> candidatureService.postuler(offre.getId(), etudiant.getEmail(), null, null, null, IDENTITE_VIDE));
 
         assertEquals(HttpStatus.CONFLICT, exception.getStatusCode());
-        verify(candidatureRepository, never()).save(any());
+        verify(candidatureRepository, never()).saveAndFlush(any());
     }
 
     @Test
     void refusesApplicationAfterDeadlineWith400() {
         offre.setDateLimite(LocalDate.now().minusDays(1));
-        when(utilisateurRepository.findByEmail(etudiant.getEmail())).thenReturn(Optional.of(etudiant));
+        when(etudiantProfilService.etudiantPourModification(etudiant.getEmail())).thenReturn(etudiant);
         when(offreRepository.findByIdWithEntreprise(offre.getId())).thenReturn(Optional.of(offre));
         when(candidatureRepository.existsByEtudiantIdAndOffreId(etudiant.getId(), offre.getId())).thenReturn(false);
 
         ResponseStatusException exception = assertThrows(ResponseStatusException.class,
-                () -> candidatureService.postuler(offre.getId(), etudiant.getEmail(), null, null));
+                () -> candidatureService.postuler(offre.getId(), etudiant.getEmail(), null, null, null, IDENTITE_VIDE));
 
         assertEquals(HttpStatus.BAD_REQUEST, exception.getStatusCode());
-        verify(candidatureRepository, never()).save(any());
+        verify(candidatureRepository, never()).saveAndFlush(any());
     }
 
     @Test
     void refusesApplicationToClosedOfferWithRequestedMessage() {
         offre.setStatut(StatutOffre.FERMEE);
-        when(utilisateurRepository.findByEmail(etudiant.getEmail())).thenReturn(Optional.of(etudiant));
+        when(etudiantProfilService.etudiantPourModification(etudiant.getEmail())).thenReturn(etudiant);
         when(offreRepository.findByIdWithEntreprise(offre.getId())).thenReturn(Optional.of(offre));
 
         ResponseStatusException exception = assertThrows(ResponseStatusException.class,
-                () -> candidatureService.postuler(offre.getId(), etudiant.getEmail(), null, null));
+                () -> candidatureService.postuler(offre.getId(), etudiant.getEmail(), null, null, null, IDENTITE_VIDE));
 
         assertEquals(HttpStatus.BAD_REQUEST, exception.getStatusCode());
         assertEquals("Cette offre n'accepte plus de candidatures", exception.getReason());
         verify(cvStorageService, never()).validate(any());
-        verify(candidatureRepository, never()).save(any());
+        verify(candidatureRepository, never()).saveAndFlush(any());
     }
 
     @ParameterizedTest
@@ -112,12 +121,14 @@ class CandidatureServiceTest {
         Candidature candidature = candidature(StatutCandidature.ACCEPTEE);
         when(utilisateurRepository.findByEmail(entreprise.getEmail())).thenReturn(Optional.of(entreprise));
         when(candidatureRepository.findByIdWithDetails(candidature.getId())).thenReturn(Optional.of(candidature));
+        when(offreRepository.findByIdForUpdate(offre.getId())).thenReturn(Optional.of(offre));
+        when(candidatureRepository.findByIdForUpdate(candidature.getId())).thenReturn(Optional.of(candidature));
 
         ResponseStatusException exception = assertThrows(ResponseStatusException.class,
                 () -> candidatureService.changerStatut(candidature.getId(), entreprise.getEmail(), nouveauStatut));
 
-        assertEquals(HttpStatus.BAD_REQUEST, exception.getStatusCode());
-        verify(candidatureRepository, never()).save(any());
+        assertEquals(HttpStatus.CONFLICT, exception.getStatusCode());
+        verify(candidatureRepository, never()).saveAndFlush(any());
     }
 
     @Test
@@ -132,7 +143,7 @@ class CandidatureServiceTest {
         assertThrows(AccessDeniedException.class, () -> candidatureService.changerStatut(
                 candidature.getId(), autreEntreprise.getEmail(), StatutCandidature.ACCEPTEE));
 
-        verify(candidatureRepository, never()).save(any());
+        verify(candidatureRepository, never()).saveAndFlush(any());
     }
 
     @Test
@@ -154,7 +165,10 @@ class CandidatureServiceTest {
         Candidature candidature = candidature(StatutCandidature.EN_ATTENTE);
         when(utilisateurRepository.findByEmail(entreprise.getEmail())).thenReturn(Optional.of(entreprise));
         when(candidatureRepository.findByIdWithDetails(candidature.getId())).thenReturn(Optional.of(candidature));
-        when(candidatureRepository.save(candidature)).thenReturn(candidature);
+        when(offreRepository.findByIdForUpdate(offre.getId())).thenReturn(Optional.of(offre));
+        when(candidatureRepository.findByIdForUpdate(candidature.getId())).thenReturn(Optional.of(candidature));
+        when(candidatureRepository.countByOffreIdAndStatutIn(org.mockito.ArgumentMatchers.eq(offre.getId()),
+                org.mockito.ArgumentMatchers.anyList())).thenReturn(0L);
 
         var response = candidatureService.changerStatut(candidature.getId(), entreprise.getEmail(), nouveauStatut);
 

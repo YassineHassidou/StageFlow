@@ -7,7 +7,12 @@ import com.stageflow.entity.Role;
 import com.stageflow.entity.Utilisateur;
 
 public record AdminUtilisateurResponse(Long id, String email, Role role, boolean actif,
-                                      String nom, String prenom, String nomEntreprise) {
+                                      String nom, String prenom, String nomEntreprise, String telephone) {
+    public String nomAffiche() {
+        return nomEntreprise != null ? nomEntreprise
+                : ((prenom == null ? "" : prenom) + " " + (nom == null ? "" : nom)).strip();
+    }
+
     public static AdminUtilisateurResponse from(Utilisateur utilisateur) {
         String nom = null;
         String prenom = null;
@@ -21,6 +26,7 @@ public record AdminUtilisateurResponse(Long id, String email, Role role, boolean
             nom = administrateur.getNom();
         }
         return new AdminUtilisateurResponse(utilisateur.getId(), utilisateur.getEmail(), utilisateur.getRole(),
-                utilisateur.isActif(), nom, prenom, nomEntreprise);
+                utilisateur.isActif(), nom, prenom, nomEntreprise,
+                utilisateur instanceof Etudiant e ? e.getTelephone() : null);
     }
 }

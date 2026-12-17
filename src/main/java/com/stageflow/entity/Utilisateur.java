@@ -37,4 +37,15 @@ public abstract class Utilisateur {
 
     @Column(nullable = false)
     private boolean actif = true;
+
+    @Column(name = "version_jeton", nullable = false, columnDefinition = "BIGINT DEFAULT 0")
+    private long versionJeton;
+
+    public void invaliderSessions() {
+        versionJeton++;
+    }
+
+    public static String normaliserEmail(String email) {
+        return email == null ? null : email.strip().toLowerCase(java.util.Locale.ROOT);
+    }
 }

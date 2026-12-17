@@ -2,6 +2,7 @@ package com.stageflow.security;
 
 import com.stageflow.entity.Utilisateur;
 import java.util.Collection;
+import org.springframework.security.core.context.SecurityContextHolder;
 import java.util.List;
 import lombok.Getter;
 import org.springframework.security.core.GrantedAuthority;
@@ -14,6 +15,15 @@ public class UtilisateurDetails implements UserDetails {
 
     public UtilisateurDetails(Utilisateur utilisateur) {
         this.utilisateur = utilisateur;
+    }
+
+    // Une adresse peut être réattribuée entre le filtre JWT et la relecture métier.
+    public static boolean memeSession(Utilisateur relu) {
+        var auth = SecurityContextHolder.getContext().getAuthentication();
+        if (auth == null) return true; // appels internes sans requête HTTP
+        return auth.getPrincipal() instanceof UtilisateurDetails details
+                && relu.isActif() && relu.getId().equals(details.utilisateur.getId())
+                && relu.getVersionJeton() == details.utilisateur.getVersionJeton();
     }
 
     @Override

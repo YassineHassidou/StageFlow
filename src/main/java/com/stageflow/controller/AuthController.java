@@ -12,14 +12,17 @@ import com.stageflow.repository.EntrepriseRepository;
 import com.stageflow.repository.EtudiantRepository;
 import com.stageflow.repository.UtilisateurRepository;
 import com.stageflow.security.JwtService;
+import com.stageflow.security.UtilisateurDetails;
+import com.stageflow.exception.ApiFieldException;
 import jakarta.validation.Valid;
+import java.nio.charset.StandardCharsets;
+import java.util.Map;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.core.AuthenticationException;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.Authentication;
-import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
@@ -40,7 +43,7 @@ public class AuthController {
 
     @PostMapping("/register/etudiant")
     public AuthResponse registerEtudiant(@Valid @RequestBody RegisterEtudiantRequest request) {
-        verifierEmailDisponible(request.email());
+        verifierInscription(request.email(), request.motDePasse());
         Etudiant etudiant = new Etudiant();
         etudiant.setEmail(request.email());
         etudiant.setMotDePasse(passwordEncoder.encode(request.motDePasse()));
@@ -56,7 +59,7 @@ public class AuthController {
 
     @PostMapping("/register/entreprise")
     public AuthResponse registerEntreprise(@Valid @RequestBody RegisterEntrepriseRequest request) {
-        verifierEmailDisponible(request.email());
+        verifierInscription(request.email(), request.motDePasse());
         Entreprise entreprise = new Entreprise();
         entreprise.setEmail(request.email());
         entreprise.setMotDePasse(passwordEncoder.encode(request.motDePasse()));
@@ -72,26 +75,36 @@ public class AuthController {
 
     @PostMapping("/login")
     public AuthResponse login(@Valid @RequestBody LoginRequest request) {
+        if (request.motDePasse().getBytes(StandardCharsets.UTF_8).length > 72) {
+            throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Identifiants invalides");
+        }
         Utilisateur utilisateur = utilisateurRepository.findByEmail(request.email())
+                .or(() -> utilisateurRepository.pourConnexion(request.email()))
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Identifiants invalides"));
         if (!utilisateur.isActif()) {
             throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Compte bloqué");
         }
         try {
             Authentication authentication = authenticationManager.authenticate(
-                    new UsernamePasswordAuthenticationToken(request.email(), request.motDePasse()));
-            if (!authentication.isAuthenticated()) {
+                    new UsernamePasswordAuthenticationToken(utilisateur.getEmail(), request.motDePasse()));
+            if (!authentication.isAuthenticated()
+                    || !(authentication.getPrincipal() instanceof UtilisateurDetails details)
+                    || !details.getUtilisateur().getId().equals(utilisateur.getId())) {
                 throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Identifiants invalides");
             }
+            return creerReponse(details.getUtilisateur());
         } catch (AuthenticationException exception) {
             throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Identifiants invalides");
         }
-        return creerReponse(utilisateur);
     }
 
-    private void verifierEmailDisponible(String email) {
+    private void verifierInscription(String email, String secret) {
+        if (secret.getBytes(StandardCharsets.UTF_8).length > 72) {
+            throw new ApiFieldException(HttpStatus.BAD_REQUEST, "Mot de passe trop long.",
+                    Map.of("motDePasse", "Le mot de passe ne doit pas dépasser 72 octets UTF-8."));
+        }
         if (utilisateurRepository.existsByEmail(email)) {
-            throw new ResponseStatusException(HttpStatus.CONFLICT, "Cette adresse e-mail est déjà utilisée");
+            throw ApiFieldException.emailIndisponible();
         }
     }
 

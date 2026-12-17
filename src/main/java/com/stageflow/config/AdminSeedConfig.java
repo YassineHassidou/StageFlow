@@ -2,6 +2,7 @@ package com.stageflow.config;
 
 import com.stageflow.entity.Administrateur;
 import com.stageflow.entity.Role;
+import com.stageflow.entity.Utilisateur;
 import com.stageflow.repository.AdministrateurRepository;
 import com.stageflow.repository.UtilisateurRepository;
 import lombok.RequiredArgsConstructor;
@@ -26,7 +27,7 @@ public class AdminSeedConfig {
         return args -> {
             if (!utilisateurRepository.existsByEmail(email)) {
                 Administrateur admin = new Administrateur();
-                admin.setEmail(email);
+                admin.setEmail(Utilisateur.normaliserEmail(email));
                 admin.setMotDePasse(passwordEncoder.encode(motDePasse));
                 admin.setRole(Role.ADMIN);
                 admin.setActif(true);

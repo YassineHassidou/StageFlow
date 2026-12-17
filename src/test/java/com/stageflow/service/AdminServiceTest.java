@@ -31,6 +31,8 @@ import org.springframework.web.server.ResponseStatusException;
 @ExtendWith(MockitoExtension.class)
 class AdminServiceTest {
     @Mock
+    private jakarta.persistence.EntityManager entityManager;
+    @Mock
     private EtudiantRepository etudiantRepository;
     @Mock
     private EntrepriseRepository entrepriseRepository;
@@ -73,12 +75,15 @@ class AdminServiceTest {
         List<Offre> offres = List.of(first, second);
         when(utilisateurRepository.findById(8L)).thenReturn(Optional.of(entreprise));
         when(offreRepository.trouverParEntreprise(8L)).thenReturn(offres);
+        when(candidatureRepository.findCvFichiersByOffreIdIn(List.of(21L, 22L))).thenReturn(List.of("stage.pdf"));
 
         adminService.supprimer(8L);
 
-        InOrder order = inOrder(candidatureRepository, offreRepository, utilisateurRepository);
+        InOrder order = inOrder(candidatureRepository, cvStorageService, offreRepository, utilisateurRepository);
+        order.verify(candidatureRepository).findCvFichiersByOffreIdIn(List.of(21L, 22L));
+        order.verify(cvStorageService).deleteAfterCommit("stage.pdf");
         order.verify(candidatureRepository).deleteByOffreIdIn(List.of(21L, 22L));
-        order.verify(offreRepository).deleteAllInBatch(offres);
+        order.verify(offreRepository).deleteAll(offres);
         order.verify(utilisateurRepository).delete(entreprise);
     }
 
@@ -87,11 +92,16 @@ class AdminServiceTest {
         Etudiant etudiant = new Etudiant();
         etudiant.setId(9L);
         etudiant.setRole(Role.ETUDIANT);
-        when(utilisateurRepository.findById(9L)).thenReturn(Optional.of(etudiant));
+        etudiant.setCvProfilFichier("profil.pdf");
+        when(etudiantRepository.findByIdForUpdate(9L)).thenReturn(Optional.of(etudiant));
+        when(candidatureRepository.findCvFichiersByEtudiantId(9L)).thenReturn(List.of("candidature.pdf"));
 
         adminService.supprimer(9L);
 
-        InOrder order = inOrder(candidatureRepository, utilisateurRepository);
+        InOrder order = inOrder(etudiantRepository, cvStorageService, candidatureRepository, utilisateurRepository);
+        order.verify(etudiantRepository).findByIdForUpdate(9L);
+        order.verify(cvStorageService).deleteProfileAfterCommit("profil.pdf");
+        order.verify(cvStorageService).deleteAfterCommit("candidature.pdf");
         order.verify(candidatureRepository).deleteByEtudiantId(9L);
         order.verify(utilisateurRepository).delete(etudiant);
     }

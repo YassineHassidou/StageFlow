@@ -1,12 +1,12 @@
 package com.stageflow.controller;
 
+import com.stageflow.security.UtilisateurDetails;
 import com.stageflow.dto.EntrepriseOffreResponse;
 import com.stageflow.dto.OffreRequest;
 import com.stageflow.dto.OffreResponse;
 import com.stageflow.entity.Entreprise;
 import com.stageflow.entity.Offre;
 import com.stageflow.entity.Utilisateur;
-import com.stageflow.repository.CandidatureRepository;
 import com.stageflow.repository.OffreRepository;
 import com.stageflow.repository.UtilisateurRepository;
 import com.stageflow.service.OffreService;
@@ -35,7 +35,6 @@ import org.springframework.transaction.annotation.Transactional;
 public class OffreController {
     private final OffreRepository offreRepository;
     private final UtilisateurRepository utilisateurRepository;
-    private final CandidatureRepository candidatureRepository;
     private final OffreService offreService;
 
     @GetMapping("/offres")
@@ -55,6 +54,7 @@ public class OffreController {
         Entreprise entreprise = entrepriseConnectee(authentication);
         Offre offre = new Offre();
         appliquer(offre, request);
+        offreService.appliquerDetailsStage(offre, request, true);
         offre.setEntreprise(entreprise);
         return OffreResponse.from(offreRepository.save(offre));
     }
@@ -62,10 +62,7 @@ public class OffreController {
     @PutMapping("/offres/{id}")
     public OffreResponse modifier(@PathVariable Long id, @Valid @RequestBody OffreRequest request,
                                   Authentication authentication) {
-        Offre offre = trouverOffre(id);
-        verifierProprietaire(offre, entrepriseConnectee(authentication));
-        appliquer(offre, request);
-        return OffreResponse.from(offreRepository.save(offre));
+        return offreService.modifier(id, authentication.getName(), request);
     }
 
     @DeleteMapping("/offres/{id}")
@@ -82,11 +79,7 @@ public class OffreController {
 
     @GetMapping("/entreprise/offres")
     public List<EntrepriseOffreResponse> offresEntreprise(Authentication authentication) {
-        Entreprise entreprise = entrepriseConnectee(authentication);
-        return offreRepository.trouverParEntreprise(entreprise.getId()).stream()
-                .map(offre -> EntrepriseOffreResponse.from(OffreResponse.from(offre),
-                        candidatureRepository.countByOffreId(offre.getId())))
-                .toList();
+        return offreService.offresEntreprise(authentication.getName());
     }
 
     private Offre trouverOffre(Long id) {
@@ -96,6 +89,7 @@ public class OffreController {
 
     private Entreprise entrepriseConnectee(Authentication authentication) {
         Utilisateur utilisateur = utilisateurRepository.findByEmail(authentication.getName())
+                .filter(UtilisateurDetails::memeSession)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Utilisateur introuvable"));
         if (!(utilisateur instanceof Entreprise entreprise)) {
             throw new AccessDeniedException("Acc\u00e8s r\u00e9serv\u00e9 aux entreprises");

@@ -1,6 +1,5 @@
 package com.stageflow.security;
 
-import com.stageflow.entity.Role;
 import com.stageflow.entity.Utilisateur;
 import io.jsonwebtoken.Claims;
 import io.jsonwebtoken.Jwts;
@@ -39,6 +38,7 @@ public class JwtService {
         return Jwts.builder()
                 .subject(utilisateur.getEmail())
                 .claim("id", utilisateur.getId())
+                .claim("ver", utilisateur.getVersionJeton())
                 .claim("role", utilisateur.getRole().name())
                 .issuedAt(Date.from(now))
                 .expiration(Date.from(now.plusMillis(expirationMs)))
@@ -46,17 +46,17 @@ public class JwtService {
                 .compact();
     }
 
-    public String extractEmail(String token) {
-        return extractAllClaims(token).getSubject();
-    }
-
-    public boolean isTokenValid(String token, String email) {
-        Claims claims = extractAllClaims(token);
-        return email.equals(claims.getSubject()) && claims.getExpiration().after(new Date());
-    }
-
-    private Claims extractAllClaims(String token) {
+    public Claims verifierSignature(String token) {
         return Jwts.parser().verifyWith(signingKey).build()
                 .parseSignedClaims(token).getPayload();
+    }
+
+    public boolean estValide(Claims claims, Utilisateur compte) {
+        Long version = claims.get("ver", Long.class);
+        return compte.isActif() && compte.getId().equals(claims.get("id", Long.class))
+                && compte.getEmail().equals(claims.getSubject())
+                && compte.getRole().name().equals(claims.get("role", String.class))
+                && compte.getVersionJeton() == (version == null ? 0L : version)
+                && claims.getExpiration() != null && claims.getExpiration().after(new Date());
     }
 }
